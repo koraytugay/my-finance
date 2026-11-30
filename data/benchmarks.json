@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-11-30T14:15:27.551Z",
+  "updatedAt": "2026-11-30T14:30:34.287Z",
   "window": {
     "startDate": "2024-08-23",
-    "endDate": "2026-11-27",
+    "endDate": "2026-11-30",
     "weeks": 118,
     "label": "Aug 2024 – Nov 2026 (118-Week Window)"
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.427,
-    "cadUsdRate": 0.7008,
-    "updatedAt": "2026-11-30T14:15:27.551Z"
+    "usdCadRate": 1.4273,
+    "cadUsdRate": 0.7006,
+    "updatedAt": "2026-11-30T14:30:34.287Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -20,11 +20,11 @@
       "category": "100% All-Equity passive blend",
       "color": "#16a34a",
       "startPrice": 31.84,
-      "currentPrice": 43.98,
-      "returnPct": 38.13,
+      "currentPrice": 44.11,
+      "returnPct": 38.54,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
-      "endDate": "2026-11-27",
+      "endDate": "2026-11-30",
       "weeklyPrices": [
         31.84,
         31.83,
@@ -144,7 +144,8 @@
         44.31,
         45.52,
         41.97,
-        43.98
+        43.98,
+        44.11
       ]
     },
     "VFV": {
@@ -154,11 +155,11 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 185.38,
-      "returnPct": 37.17,
+      "currentPrice": 186,
+      "returnPct": 37.62,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
-      "endDate": "2026-11-27",
+      "endDate": "2026-11-30",
       "weeklyPrices": [
         135.15,
         135.19,
@@ -278,7 +279,8 @@
         184.9,
         191.4,
         176.29,
-        185.38
+        185.38,
+        186
       ]
     },
     "XBAL": {
@@ -292,7 +294,7 @@
       "returnPct": 20.46,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
-      "endDate": "2026-11-27",
+      "endDate": "2026-11-30",
       "weeklyPrices": [
         29.28,
         29.21,
@@ -412,6 +414,7 @@
         35.41,
         35.95,
         34.17,
+        35.27,
         35.27
       ]
     },
@@ -422,11 +425,11 @@
       "category": "Canadian corporate bond index",
       "color": "#64748b",
       "startPrice": 20.03,
-      "currentPrice": 19.65,
-      "returnPct": -1.9,
+      "currentPrice": 19.63,
+      "returnPct": -2,
       "maxDrawdownPct": -4.86,
       "startDate": "2024-08-23",
-      "endDate": "2026-11-27",
+      "endDate": "2026-11-30",
       "weeklyPrices": [
         20.03,
         19.95,
@@ -546,7 +549,8 @@
         19.87,
         19.67,
         19.72,
-        19.65
+        19.65,
+        19.63
       ]
     }
   }
