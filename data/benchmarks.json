@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T21:45:24.655Z",
+  "updatedAt": "2026-12-09T14:00:44.069Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-08",
@@ -8,9 +8,9 @@
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4249,
-    "cadUsdRate": 0.7018,
-    "updatedAt": "2026-12-08T21:45:24.655Z"
+    "usdCadRate": 1.4236,
+    "cadUsdRate": 0.7024,
+    "updatedAt": "2026-12-09T14:00:44.069Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -429,7 +429,7 @@
       "color": "#64748b",
       "startPrice": 20.03,
       "currentPrice": 19.72,
-      "returnPct": -1.57,
+      "returnPct": -1.55,
       "maxDrawdownPct": -4.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-08",
