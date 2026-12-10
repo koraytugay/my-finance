@@ -3939,7 +3939,7 @@ function buildAthBarInfoCardHtml(m, currency, isPctUnit, isActive, avgVal) {
 
         avgCompHtml = `
             <div class="kt-readout__row kt-mt-0">
-                <span>Historical Average:</span>
+                <span>Average:</span>
                 <span><strong>${avgFormatted}</strong> (<span class="kt-fw-semibold" style="color: ${compColor};">${compStr}</span>)</span>
             </div>
         `;
@@ -3967,7 +3967,7 @@ function buildAthBarInfoCardHtml(m, currency, isPctUnit, isActive, avgVal) {
                 <span>Week ${m.prevWeek} &bull; ${prevDateStr}</span>
             </div>
             <div class="kt-readout__row kt-mt-1">
-                <span>New Peak at Node:</span>
+                <span>New Peak:</span>
                 <strong class="kt-text-success">${currValStr}</strong>
             </div>
             <div class="kt-readout__row kt-mt-0">
@@ -3983,9 +3983,6 @@ function buildAthBarInfoCardHtml(m, currency, isPctUnit, isActive, avgVal) {
                 <span>Time Between Peaks:</span>
                 <strong>${timeStr}</strong>
             </div>
-        </div>
-        <div class="kt-readout__footer kt-fs-2xs kt-text-muted" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--kt-divider);">
-            Click or hover any bar to inspect that All-Time High milestone
         </div>
     `;
 }
