@@ -569,7 +569,7 @@ function renderChart(records, currency = 'CAD') {
             `;
         } else {
             legendEl.innerHTML = `
-                <div class="kt-legend__item"><span class="kt-legend__swatch" style="background: var(--kt-series-1);"></span> Total Net Worth &bull; Hover any data point to inspect exact asset breakdown</div>
+                <div class="kt-legend__item"><span class="kt-legend__swatch" style="background: var(--kt-series-1);"></span> Total Net Worth</div>
             `;
         }
     }
@@ -681,9 +681,6 @@ function renderChart(records, currency = 'CAD') {
                     <span>Crypto:</span>
                     <strong>${formatCurrency(cVal, currency)}</strong>
                 </div>
-            </div>
-            <div class="kt-readout__footer">
-                Hover over graph to inspect historical weeks
             </div>
         `;
     }
