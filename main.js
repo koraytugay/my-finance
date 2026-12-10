@@ -5246,14 +5246,11 @@ function buildDrawdownCardHtml(nearest, isHover = true, currency = 'CAD', unit =
             ${timeBackStatRow}
             ${timeBackBaselineRow}
             <div class="kt-readout__row">
-                <span>Correction Status:</span>
+                <span>Status:</span>
                 <span class="kt-fw-bold" style="color: ${ddColor};">
                     ${isPeak ? '🟢 Peak Reached' : (isWeeks ? `🔴 Underwater Setback (${nearest.weeksBack} wks)` : '🔴 Underwater Pullback')}
                 </span>
             </div>
-        </div>
-        <div class="kt-readout__footer">
-            Move cursor across underwater curve to inspect historical drawdowns
         </div>
     `;
 }

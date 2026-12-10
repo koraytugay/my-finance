@@ -325,6 +325,14 @@
     overflow-y: auto;
 }
 
+/* Drawdown (underwater) info card: rows vary by point, so pin the tallest */
+#drawdown-info-card {
+    box-sizing: border-box;
+    min-height: 0;
+    height: 224px;
+    overflow-y: auto;
+}
+
 
 /* ================= Footer ================= */
 footer {
