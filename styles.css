@@ -290,6 +290,25 @@
     display: none !important;
 }
 
+/* Net Worth Progression info card: same size whether hovering or not.
+   Heights match the content; XEQT and the ATHs note each add a block. */
+#main-chart-info-card {
+    --card-xeqt-h: 0px;
+    --card-aths-h: 0px;
+    box-sizing: border-box;
+    min-height: 0;
+    height: calc(242px + var(--card-xeqt-h) + var(--card-aths-h));
+    overflow-y: auto;
+}
+
+.chart-wrapper:has(#main-overlay-xeqt:checked) #main-chart-info-card {
+    --card-xeqt-h: 78px;
+}
+
+.chart-wrapper:has(#main-filter-aths:checked) #main-chart-info-card {
+    --card-aths-h: 36px;
+}
+
 
 /* ================= Footer ================= */
 footer {

@@ -1692,10 +1692,6 @@ function renderMainSingleChart(box, tooltip, valKey, currency, width, height, pa
             `;
         }
 
-        const footerText = currentMainFilterAths
-            ? `Showing only All-Time High nodes (and current position)`
-            : `Hover over graph to inspect historical weeks`;
-
         return `
             <div class="kt-readout__header">
                 <span class="kt-readout__title">Week ${r.week} &bull; ${dateStr}</span>
@@ -1727,9 +1723,7 @@ function renderMainSingleChart(box, tooltip, valKey, currency, width, height, pa
                     <strong>${formatCurrency(cVal, currency)}</strong>
                 </div>
             </div>
-            <div class="kt-readout__footer">
-                ${footerText}
-            </div>
+            ${currentMainFilterAths ? `<div class="kt-readout__footer">Showing only All-Time High nodes (and current position)</div>` : ''}
         `;
     }
 
@@ -2440,9 +2434,6 @@ function renderMainYearOverlayChart(box, tooltip, valKey, currency, width, heigh
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                     ${yearRows}
                 </div>
-                <div class="kt-readout__footer">
-                    Hover across calendar months to inspect ATH milestones
-                </div>
             `;
         }
 
@@ -2556,9 +2547,6 @@ function renderMainYearOverlayChart(box, tooltip, valKey, currency, width, heigh
                 </div>
                 ${xeqtSection}
                 ${assetBreakdownHtml}
-                <div class="kt-readout__footer">
-                    Hover over graph to inspect historical weeks
-                </div>
             `;
         }
 
@@ -2592,9 +2580,6 @@ function renderMainYearOverlayChart(box, tooltip, valKey, currency, width, heigh
                 ${yearRows}
             </div>
             ${xeqtSection}
-            <div class="kt-readout__footer">
-                Hover across calendar months to compare trajectories
-            </div>
         `;
     }
 
@@ -2853,9 +2838,6 @@ function renderMainYearOverlayChart(box, tooltip, valKey, currency, width, heigh
                 ${xeqtCardHtml}
                 ${compCardHtml}
                 ${hoverAssetBreakdownHtml}
-                <div class="kt-readout__footer">
-                    Hover across calendar months to compare trajectories
-                </div>
             `;
 
             renderMainChartInfoCard(cardContent, true);
