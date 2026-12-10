@@ -3493,32 +3493,29 @@ function buildXeqtWeeklyCardHtml(it, currency, unit, isHover = false, avgStr = '
         <div class="kt-readout__section">
             <div class="kt-eyebrow kt-mb-1">Weekly Breakdown</div>
             <div class="kt-readout__row">
-                <span>Portfolio Weekly Return:</span>
+                <span>Portfolio:</span>
                 <strong>${portSign}${it.portfolioReturnPct.toFixed(2)}% (${portValSign}${typeof formatCurrency === 'function' ? formatCurrency(it.portfolioChange, currency) : it.portfolioChange})</strong>
             </div>
             <div class="kt-readout__row">
-                <span>XEQT Benchmark Return:</span>
+                <span>XEQT:</span>
                 <strong>${xeqtSign}${it.xeqtReturnPct.toFixed(2)}% ($${it.prevXeqtPrice.toFixed(2)} &rarr; $${it.curXeqtPrice.toFixed(2)})</strong>
             </div>
             <div class="kt-readout__row">
-                <span>Weekly Alpha Outcome:</span>
+                <span>Outcome:</span>
                 <strong style="color: ${color}">${outcomeText}</strong>
             </div>
             ${totalWeeks > 0 ? `
             <div class="kt-readout__row">
-                <span>Timeline Win Rate:</span>
+                <span>Win Rate:</span>
                 <span class="kt-fw-bold">${beatCount}/${totalWeeks} weeks (${beatPct}%)</span>
             </div>
             ` : ''}
             ${avgStr ? `
             <div class="kt-readout__row">
-                <span>Timeline Average Spread:</span>
+                <span>Avg Spread:</span>
                 <strong>${avgStr}</strong>
             </div>
             ` : ''}
-        </div>
-        <div class="kt-readout__footer">
-            Hover any bar to inspect weekly performance
         </div>
     `;
 }

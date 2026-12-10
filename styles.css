@@ -309,6 +309,14 @@
     --card-aths-h: 36px;
 }
 
+/* Weekly Performance vs XEQT info card: fixed so hovering never moves the page */
+#xeqt-weekly-info-card {
+    box-sizing: border-box;
+    min-height: 0;
+    height: 245px;
+    overflow-y: auto;
+}
+
 
 /* ================= Footer ================= */
 footer {
