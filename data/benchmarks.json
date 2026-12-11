@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T19:45:27.035Z",
+  "updatedAt": "2026-12-11T20:00:47.456Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-11",
@@ -8,9 +8,9 @@
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4374,
-    "cadUsdRate": 0.6957,
-    "updatedAt": "2026-12-11T19:45:27.035Z"
+    "usdCadRate": 1.4379,
+    "cadUsdRate": 0.6955,
+    "updatedAt": "2026-12-11T20:00:47.456Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -156,8 +156,8 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 181.06,
-      "returnPct": 33.97,
+      "currentPrice": 180.9,
+      "returnPct": 33.85,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
       "endDate": "2026-12-11",
@@ -282,7 +282,7 @@
         176.29,
         185.38,
         184.28,
-        181.06
+        180.9
       ]
     },
     "XBAL": {
@@ -428,8 +428,8 @@
       "category": "Canadian corporate bond index",
       "color": "#64748b",
       "startPrice": 20.03,
-      "currentPrice": 19.85,
-      "returnPct": -0.9,
+      "currentPrice": 19.86,
+      "returnPct": -0.85,
       "maxDrawdownPct": -4.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-11",
@@ -554,7 +554,7 @@
         19.72,
         19.65,
         19.64,
-        19.85
+        19.86
       ]
     }
   }
