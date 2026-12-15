@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T15:30:39.661Z",
+  "updatedAt": "2026-12-15T15:45:28.776Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-15",
@@ -8,9 +8,9 @@
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4406,
-    "cadUsdRate": 0.6942,
-    "updatedAt": "2026-12-15T15:30:39.661Z"
+    "usdCadRate": 1.4409,
+    "cadUsdRate": 0.694,
+    "updatedAt": "2026-12-15T15:45:28.776Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -20,8 +20,8 @@
       "category": "100% All-Equity passive blend",
       "color": "#16a34a",
       "startPrice": 31.84,
-      "currentPrice": 42.83,
-      "returnPct": 34.5,
+      "currentPrice": 42.82,
+      "returnPct": 34.48,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
@@ -147,7 +147,7 @@
         43.98,
         44.25,
         43.37,
-        42.83
+        42.82
       ]
     },
     "VFV": {
@@ -157,8 +157,8 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 178.15,
-      "returnPct": 31.82,
+      "currentPrice": 178.25,
+      "returnPct": 31.89,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
@@ -284,7 +284,7 @@
         185.38,
         184.28,
         180.42,
-        178.15
+        178.25
       ]
     },
     "XBAL": {
@@ -294,8 +294,8 @@
       "category": "60% Stocks / 40% Bonds benchmark",
       "color": "#8250df",
       "startPrice": 29.28,
-      "currentPrice": 34.78,
-      "returnPct": 18.78,
+      "currentPrice": 34.74,
+      "returnPct": 18.65,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
@@ -421,7 +421,7 @@
         35.27,
         35.61,
         35,
-        34.78
+        34.74
       ]
     },
     "XCB": {
