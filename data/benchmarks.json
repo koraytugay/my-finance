@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T20:45:37.894Z",
+  "updatedAt": "2026-12-15T21:00:36.226Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-15",
@@ -8,9 +8,9 @@
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4409,
-    "cadUsdRate": 0.694,
-    "updatedAt": "2026-12-15T20:45:37.894Z"
+    "usdCadRate": 1.442,
+    "cadUsdRate": 0.6935,
+    "updatedAt": "2026-12-15T21:00:36.226Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -20,8 +20,8 @@
       "category": "100% All-Equity passive blend",
       "color": "#16a34a",
       "startPrice": 31.84,
-      "currentPrice": 42.72,
-      "returnPct": 34.17,
+      "currentPrice": 42.58,
+      "returnPct": 33.73,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
@@ -147,7 +147,7 @@
         43.98,
         44.25,
         43.37,
-        42.72
+        42.58
       ]
     },
     "VFV": {
@@ -157,8 +157,8 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 177.53,
-      "returnPct": 31.36,
+      "currentPrice": 176.65,
+      "returnPct": 30.71,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
@@ -284,7 +284,7 @@
         185.38,
         184.28,
         180.42,
-        177.53
+        176.65
       ]
     },
     "XBAL": {
@@ -294,8 +294,8 @@
       "category": "60% Stocks / 40% Bonds benchmark",
       "color": "#8250df",
       "startPrice": 29.28,
-      "currentPrice": 34.72,
-      "returnPct": 18.58,
+      "currentPrice": 34.68,
+      "returnPct": 18.44,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
@@ -421,7 +421,7 @@
         35.27,
         35.61,
         35,
-        34.72
+        34.68
       ]
     },
     "XCB": {
@@ -432,7 +432,7 @@
       "color": "#64748b",
       "startPrice": 20.03,
       "currentPrice": 19.88,
-      "returnPct": -0.77,
+      "returnPct": -0.75,
       "maxDrawdownPct": -4.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-15",
