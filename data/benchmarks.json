@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-17T14:15:26.904Z",
+  "updatedAt": "2026-12-17T14:30:34.062Z",
   "window": {
     "startDate": "2024-08-23",
-    "endDate": "2026-12-16",
+    "endDate": "2026-12-17",
     "weeks": 121,
     "label": "Aug 2024 – Dec 2026 (121-Week Window)"
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4453,
-    "cadUsdRate": 0.6919,
-    "updatedAt": "2026-12-17T14:15:26.904Z"
+    "usdCadRate": 1.4459,
+    "cadUsdRate": 0.6916,
+    "updatedAt": "2026-12-17T14:30:34.062Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -20,11 +20,11 @@
       "category": "100% All-Equity passive blend",
       "color": "#16a34a",
       "startPrice": 31.84,
-      "currentPrice": 42.94,
-      "returnPct": 34.88,
+      "currentPrice": 43.23,
+      "returnPct": 35.77,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-16",
+      "endDate": "2026-12-17",
       "weeklyPrices": [
         31.84,
         31.83,
@@ -147,7 +147,7 @@
         43.98,
         44.25,
         43.37,
-        42.94
+        43.23
       ]
     },
     "VFV": {
@@ -157,11 +157,11 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 179.25,
-      "returnPct": 32.63,
+      "currentPrice": 181.45,
+      "returnPct": 34.26,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-16",
+      "endDate": "2026-12-17",
       "weeklyPrices": [
         135.15,
         135.19,
@@ -284,7 +284,7 @@
         185.38,
         184.28,
         180.42,
-        179.25
+        181.45
       ]
     },
     "XBAL": {
@@ -294,11 +294,11 @@
       "category": "60% Stocks / 40% Bonds benchmark",
       "color": "#8250df",
       "startPrice": 29.28,
-      "currentPrice": 34.78,
-      "returnPct": 18.78,
+      "currentPrice": 34.85,
+      "returnPct": 19.02,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-16",
+      "endDate": "2026-12-17",
       "weeklyPrices": [
         29.28,
         29.21,
@@ -421,7 +421,7 @@
         35.27,
         35.61,
         35,
-        34.78
+        34.85
       ]
     },
     "XCB": {
