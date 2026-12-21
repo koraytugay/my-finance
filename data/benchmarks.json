@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T14:30:51.681Z",
+  "updatedAt": "2026-12-21T14:45:30.098Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-21",
@@ -10,7 +10,7 @@
     "symbol": "USDCAD=X",
     "usdCadRate": 1.4409,
     "cadUsdRate": 0.694,
-    "updatedAt": "2026-12-21T14:30:51.681Z"
+    "updatedAt": "2026-12-21T14:45:30.098Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -20,8 +20,8 @@
       "category": "100% All-Equity passive blend",
       "color": "#16a34a",
       "startPrice": 31.84,
-      "currentPrice": 44.38,
-      "returnPct": 39.38,
+      "currentPrice": 44.23,
+      "returnPct": 38.91,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
       "endDate": "2026-12-21",
@@ -148,7 +148,7 @@
         44.25,
         43.37,
         44.14,
-        44.38
+        44.23
       ]
     },
     "VFV": {
@@ -158,8 +158,8 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 188.47,
-      "returnPct": 39.45,
+      "currentPrice": 187.72,
+      "returnPct": 38.9,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
       "endDate": "2026-12-21",
@@ -286,7 +286,7 @@
         184.28,
         180.42,
         187.25,
-        188.47
+        187.72
       ]
     },
     "XBAL": {
@@ -296,8 +296,8 @@
       "category": "60% Stocks / 40% Bonds benchmark",
       "color": "#8250df",
       "startPrice": 29.28,
-      "currentPrice": 35.38,
-      "returnPct": 20.83,
+      "currentPrice": 35.29,
+      "returnPct": 20.53,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-21",
@@ -424,7 +424,7 @@
         35.61,
         35,
         35.32,
-        35.38
+        35.29
       ]
     },
     "XCB": {
@@ -434,11 +434,11 @@
       "category": "Canadian corporate bond index",
       "color": "#64748b",
       "startPrice": 20.03,
-      "currentPrice": 19.75,
-      "returnPct": -1.4,
+      "currentPrice": 19.73,
+      "returnPct": -1.5,
       "maxDrawdownPct": -4.91,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-18",
+      "endDate": "2026-12-21",
       "weeklyPrices": [
         20.03,
         19.95,
@@ -561,7 +561,8 @@
         19.65,
         19.64,
         19.85,
-        19.75
+        19.75,
+        19.73
       ]
     }
   }
