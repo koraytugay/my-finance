@@ -362,6 +362,42 @@
 }
 
 
+/* Rolling 52-week cards: one metric per row, so full amounts fit at any width */
+.r52-metrics {
+    padding: 0 var(--kt-space-3);
+    background: var(--kt-surface-hover);
+    border: 1px solid var(--kt-divider);
+    border-radius: var(--kt-radius-md);
+    font-variant-numeric: tabular-nums;
+}
+
+.r52-metrics > div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: var(--kt-space-3);
+    padding: var(--kt-space-2) 0;
+}
+
+.r52-metrics > div + div {
+    border-top: 1px solid var(--kt-divider);
+}
+
+.r52-metrics__value {
+    font-size: var(--kt-fs-md);
+    font-weight: var(--kt-weight-bold);
+    line-height: var(--kt-leading-snug);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.r52-metrics__sub {
+    grid-column: 1 / -1;
+    font-size: var(--kt-fs-sm);
+    text-align: right;
+    color: var(--kt-text-muted);
+}
+
 /* ================= Footer ================= */
 footer {
     margin-top: var(--kt-space-10);

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Finance - Performance &amp; Return Analytics</title>
     <link rel="stylesheet" href="https://koraytugay.github.io/kt-styles/dist/kt.min.css">
-    <link rel="stylesheet" href="styles.css?v=5.2">
+    <link rel="stylesheet" href="styles.css?v=5.3">
 </head>
 <body>
     <div class="kt-container">
@@ -378,21 +378,21 @@
                         </div>
 
                         <!-- 3 Progress Metrics: %, CAD, USD -->
-                        <div class="kt-mb-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--kt-surface-hover); border: 1px solid var(--kt-divider); border-radius: 8px; padding: 10px 12px;">
+                        <div class="r52-metrics kt-mb-3">
                             <div>
-                                <div class="kt-eyebrow">Progress (%)</div>
-                                <div class="kt-fs-lg kt-fw-heavy kt-mt-0" id="r52-best-progress-pct" style="color: var(--kt-success);">+0.00%</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-best-progress-usd-pct">+0.00% USD</div>
+                                <div class="kt-eyebrow">Return</div>
+                                <div class="r52-metrics__value" id="r52-best-progress-pct" style="color: var(--kt-success);">+0.00%</div>
+                                <div class="r52-metrics__sub" id="r52-best-progress-usd-pct">+0.00% USD</div>
                             </div>
                             <div>
-                                <div class="kt-eyebrow">Progress (CAD)</div>
-                                <div class="kt-fs-lg kt-fw-heavy" id="r52-best-progress-cad" style="color: var(--kt-text);">+$0.00</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-best-start-end-cad">$0k &rarr; $0k</div>
+                                <div class="kt-eyebrow">CAD Gain</div>
+                                <div class="r52-metrics__value" id="r52-best-progress-cad" style="color: var(--kt-text);">+$0.00</div>
+                                <div class="r52-metrics__sub" id="r52-best-start-end-cad">$0k &rarr; $0k</div>
                             </div>
                             <div>
-                                <div class="kt-eyebrow">Progress (USD)</div>
-                                <div class="kt-fs-lg kt-fw-heavy" id="r52-best-progress-usd" style="color: var(--kt-text);">+US$0.00</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-best-start-end-usd">US$0k &rarr; US$0k</div>
+                                <div class="kt-eyebrow">USD Gain</div>
+                                <div class="r52-metrics__value" id="r52-best-progress-usd" style="color: var(--kt-text);">+US$0.00</div>
+                                <div class="r52-metrics__sub" id="r52-best-start-end-usd">US$0k &rarr; US$0k</div>
                             </div>
                         </div>
 
@@ -414,21 +414,21 @@
                         </div>
 
                         <!-- 3 Progress Metrics: %, CAD, USD -->
-                        <div class="kt-mb-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--kt-surface-hover); border: 1px solid var(--kt-divider); border-radius: 8px; padding: 10px 12px;">
+                        <div class="r52-metrics kt-mb-3">
                             <div>
-                                <div class="kt-eyebrow">Progress (%)</div>
-                                <div class="kt-fs-lg kt-fw-heavy kt-mt-0" id="r52-current-progress-pct">+0.00%</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-current-progress-usd-pct">+0.00% USD</div>
+                                <div class="kt-eyebrow">Return</div>
+                                <div class="r52-metrics__value" id="r52-current-progress-pct">+0.00%</div>
+                                <div class="r52-metrics__sub" id="r52-current-progress-usd-pct">+0.00% USD</div>
                             </div>
                             <div>
-                                <div class="kt-eyebrow">Progress (CAD)</div>
-                                <div class="kt-fs-lg kt-fw-heavy" id="r52-current-progress-cad" style="color: var(--kt-text);">+$0.00</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-current-start-end-cad">$0k &rarr; $0k</div>
+                                <div class="kt-eyebrow">CAD Gain</div>
+                                <div class="r52-metrics__value" id="r52-current-progress-cad" style="color: var(--kt-text);">+$0.00</div>
+                                <div class="r52-metrics__sub" id="r52-current-start-end-cad">$0k &rarr; $0k</div>
                             </div>
                             <div>
-                                <div class="kt-eyebrow">Progress (USD)</div>
-                                <div class="kt-fs-lg kt-fw-heavy" id="r52-current-progress-usd" style="color: var(--kt-text);">+US$0.00</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-current-start-end-usd">US$0k &rarr; US$0k</div>
+                                <div class="kt-eyebrow">USD Gain</div>
+                                <div class="r52-metrics__value" id="r52-current-progress-usd" style="color: var(--kt-text);">+US$0.00</div>
+                                <div class="r52-metrics__sub" id="r52-current-start-end-usd">US$0k &rarr; US$0k</div>
                             </div>
                         </div>
 
@@ -450,21 +450,21 @@
                         </div>
 
                         <!-- 3 Progress Metrics: %, CAD, USD -->
-                        <div class="kt-mb-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--kt-surface-hover); border: 1px solid var(--kt-divider); border-radius: 8px; padding: 10px 12px;">
+                        <div class="r52-metrics kt-mb-3">
                             <div>
-                                <div class="kt-eyebrow">Progress (%)</div>
-                                <div class="kt-fs-lg kt-fw-heavy kt-mt-0" id="r52-worst-progress-pct" style="color: var(--kt-danger);">+0.00%</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-worst-progress-usd-pct">+0.00% USD</div>
+                                <div class="kt-eyebrow">Return</div>
+                                <div class="r52-metrics__value" id="r52-worst-progress-pct" style="color: var(--kt-danger);">+0.00%</div>
+                                <div class="r52-metrics__sub" id="r52-worst-progress-usd-pct">+0.00% USD</div>
                             </div>
                             <div>
-                                <div class="kt-eyebrow">Progress (CAD)</div>
-                                <div class="kt-fs-lg kt-fw-heavy" id="r52-worst-progress-cad" style="color: var(--kt-text);">+$0.00</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-worst-start-end-cad">$0k &rarr; $0k</div>
+                                <div class="kt-eyebrow">CAD Gain</div>
+                                <div class="r52-metrics__value" id="r52-worst-progress-cad" style="color: var(--kt-text);">+$0.00</div>
+                                <div class="r52-metrics__sub" id="r52-worst-start-end-cad">$0k &rarr; $0k</div>
                             </div>
                             <div>
-                                <div class="kt-eyebrow">Progress (USD)</div>
-                                <div class="kt-fs-lg kt-fw-heavy" id="r52-worst-progress-usd" style="color: var(--kt-text);">+US$0.00</div>
-                                <div class="kt-fs-xs kt-text-muted" id="r52-worst-start-end-usd">US$0k &rarr; US$0k</div>
+                                <div class="kt-eyebrow">USD Gain</div>
+                                <div class="r52-metrics__value" id="r52-worst-progress-usd" style="color: var(--kt-text);">+US$0.00</div>
+                                <div class="r52-metrics__sub" id="r52-worst-start-end-usd">US$0k &rarr; US$0k</div>
                             </div>
                         </div>
 
