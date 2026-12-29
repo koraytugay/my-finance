@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:00:47.443Z",
+  "updatedAt": "2026-12-29T14:15:32.762Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-24",
@@ -8,9 +8,9 @@
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4385,
-    "cadUsdRate": 0.6952,
-    "updatedAt": "2026-12-29T14:00:47.443Z"
+    "usdCadRate": 1.437,
+    "cadUsdRate": 0.6959,
+    "updatedAt": "2026-12-29T14:15:32.762Z"
   },
   "benchmarks": {
     "XEQT": {
