@@ -1,21 +1,24 @@
 {
   "name": "my-finance",
-  "version": "1.0.0",
-  "description": "Personal finance, net worth, and portfolio tracking website",
-  "main": "server.js",
+  "private": true,
+  "version": "0.1.0",
+  "description": "My net worth, from an encrypted Google Sheet",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test",
+    "data": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-data.ts",
+    "start": "vite --port 7990 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.ts\"",
     "sync": "node sync.js",
-    "encrypt-key": "node scripts/encrypt-google-key.js"
+    "encrypt-key": "node scripts/encrypt-google-key.js",
+    "settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/settings.ts",
+    "save-days": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-data.ts --save"
   },
-  "keywords": [
-    "finance",
-    "portfolio",
-    "google-sheets",
-    "net-worth",
-    "encrypted"
-  ],
-  "author": "Koray Tugay",
-  "license": "ISC"
+  "dependencies": { "preact": "^11.3.0" },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
 }

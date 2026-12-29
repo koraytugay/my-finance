@@ -1,0 +1,49 @@
+name: Site
+
+# Tests, builds and publishes the website. The syncs don't start it (pushes made with GITHUB_TOKEN never do): the browser gets
+# newer syncs by itself. Once a day it is rebuilt, so that the browser has little to catch up on.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "40 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the daily values come from the git history
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      # Before any package is installed, so that none ever runs next to the password.
+      - name: Build the data
+        env:
+          PORTFOLIO_PASSWORD: ${{ secrets.PORTFOLIO_PASSWORD }}
+        run: npm run data
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

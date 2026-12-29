@@ -25,3 +25,9 @@
    - The rows in Google Sheets define the historical timeline.
    - The latest row in history is ALWAYS the active "THIS week" reporting cycle and is dynamically enriched with live holdings valuation and weekly changes relative to the prior row.
    - Never fabricate, guess, or append synthetic in-progress rows (`history.push(...)`) based on calendar dates or elapsed days. New rows are only created when explicitly recorded in Google Sheets.
+
+3. **THE GIT HISTORY IS DATA**:
+   - The daily values, prices and share changes exist only in the git history of `encrypted/holdings.enc`. Never squash, rewrite or purge it without first saving the days (`npm run save-days`, see HOWTO.md).
+
+4. **PERSONAL AMOUNTS OUTSIDE THE SHEET**:
+   - Amounts such as the Questrade promotion go in `encrypted/settings.enc` (`npm run settings`), never in code, tests, docs or commit messages. This repository is public.

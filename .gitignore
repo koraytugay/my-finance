@@ -25,3 +25,8 @@ Carry-Over-export.csv
 *gen-lang-client*.json
 credentials*.json
 *.key.json
+
+# Built
+dist/
+public/data.enc
+.env*
