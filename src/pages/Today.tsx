@@ -20,7 +20,7 @@ export function ActivityList({ list }: { list: Activity[] }) {
 }
 
 export function Today({ data }: { data: Data }) {
-    const [span, setSpan] = useState<'day' | 'week' | 'month' | 'all'>('week');
+    const [span, setSpan] = useState<'day' | 'week' | 'month' | 'all'>('day');
     const [more, setMore] = useState(false), [all, setAll] = useState(false), found = insights(data);
     const { weeks, days } = data, now = weeks.at(-1)!, prev = weeks.at(-2)!, today = days.at(-1)!;
     // From the last weekly record of the week or month before.
@@ -45,8 +45,8 @@ export function Today({ data }: { data: Data }) {
                     tip={i => ({ title: date(days[i].d), rows: [{ label: 'Net worth', value: money(days[i].cad) }, { label: 'In USD', value: money(days[i].usd, 'USD') }, { label: 'Change', value: i ? money(days[i].cad - days[i - 1].cad, 'CAD', { sign: true }) : '–' }] })} />
             </Panel>
             <div class="columns">
-                <Panel title="What moved it" note={`${money(mv.total, 'CAD', { sign: true })} since ${day(days[from].d)}`}>
-                    <div class="above"><Choice label="Period" value={span} onChange={setSpan} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', `Since ${day(days[0].d)}`]]} /></div>
+                <Panel title="What moved it"
+                    side={<Choice label="Period" value={span} onChange={setSpan} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', `Since ${day(days[0].d)}`]]} />}>
                     <div class="moved"><Bars signed rows={rows} />{still > 0 && mv.list.length < 7 && <p class="muted small">{mv.list.length ? 'The other ' : ''}{still} ETFs didn't change price.</p>}</div>
                 </Panel>
                 <Panel title="Recent changes" flush note="Shares and cash, from your sheet">
