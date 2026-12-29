@@ -5,7 +5,7 @@ import { CardChart } from './charts.tsx';
 export function Panel({ title, note, side, table, children, flush }: { title: string; note?: ComponentChildren; side?: ComponentChildren; table?: { head: string[]; rows: (string | number)[][] }; children: ComponentChildren; flush?: boolean }) {
     return (
         <section class="panel">
-            <div class="panel__head"><div><h2>{title}</h2>{note && <p class="muted small">{note}</p>}</div>{side}</div>
+            <div class={`panel__head${side ? ' panel__head--side' : ''}`}><h2>{title}</h2>{side}{note && <p class="muted small">{note}</p>}</div>
             <div class={flush ? undefined : 'panel__body'}>{children}</div>
             {table && <details class="numbers"><summary>Show the numbers</summary><div class="scroll"><table>
                 <thead><tr>{table.head.map(h => <th>{h}</th>)}</tr></thead>

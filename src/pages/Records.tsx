@@ -14,7 +14,7 @@ function Rolling({ data }: { data: Data }) {
         <LineChart label="Growth within each 52 weeks" height={320} zero dates={Array(53).fill('')} yFmt={v => (isPct ? pct(v, 0) : short(v, cur))} xTicks={Array.from({ length: 14 }, (_, i) => ({ i: i * 4, label: i % 2 ? '' : i ? `Week ${i * 4}` : 'Start' }))}
             series={list.map(([name, color, w]) => ({ name, color, values: w.path.map((_, i) => at(w, i)) }))}
             tip={i => ({ title: `Week ${i}`, rows: list.map(([label, color, w]) => ({ color, label, value: show(at(w, i)) })) })} />
-        <div class="scroll"><table><thead><tr><th /><th>When</th><th>From</th><th>To</th><th>Growth</th><th>%</th><th>Weeks up</th></tr></thead>
+        <div class="scroll"><table class="rolling"><thead><tr><th /><th>When</th><th>From</th><th>To</th><th>Growth</th><th>%</th><th>Weeks up</th></tr></thead>
             <tbody>{list.map(([name, color, w]) => <tr><td><Legend items={[{ name, color }]} /></td><td>{date(w.from)} – {date(w.to)}</td><td>{money(w.start, cur)}</td><td>{money(w.end, cur)}</td><td><Delta v={w.v}>{money(w.v, cur, { sign: true })}</Delta></td><td><Delta v={w.v}>{pct(w.p)}</Delta></td><td>{w.up} of 52</td></tr>)}</tbody></table></div>
     </Panel>;
 }

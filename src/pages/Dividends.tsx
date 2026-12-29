@@ -14,10 +14,10 @@ export function Dividends({ data }: { data: Data }) {
         <main class="page">
             <div class="controls"><Choice label="Tax" value={mode} onChange={m => { localStorage.setItem('dividends-tax', m); setMode(m); }} options={[['after', 'After tax'], ['before', 'Before tax']]} /></div>
             <section class="hero">
-                <div><p class="muted">Expected income a year, {net ? 'after' : 'before'} tax</p><h1 class="hero__value">{about(d.total)}</h1><p class="hero__usd">{pct(d.yield, 1, false)} yield on your ETFs and cash{net ? ', after tax' : ''}</p></div>
-                <div class="stats">
+                <div><p class="muted">Expected income a year, {net ? 'after' : 'before'} tax</p><h1 class="hero__value">{about(d.total)}</h1><p class="hero__usd">{pct(d.yield, 1, false)} yield on your ETFs and cash</p></div>
+                <div class="stats stats--fixed">
                     <Stat label="Average a month" value={about(d.total / 12)} />
-                    <Stat label={net ? 'Tax taken off' : 'Tax to expect'} value={about(d.tax)} sub={`${pct(d.tax / d.gross * 100, 0, false)} of ${about(d.gross)}`} />
+                    <Stat label="Tax" value={about(d.tax)} sub={`${pct(d.tax / d.gross * 100, 0, false)} of ${about(d.gross)}`} />
                     <Stat label="Registered" value={about(d.registered)} sub={pct(d.registered / d.total * 100, 0, false)} />
                     <Stat label="Non-Registered" value={about(d.total - d.registered)} sub={pct((1 - d.registered / d.total) * 100, 0, false)} />
                 </div>
@@ -29,12 +29,12 @@ export function Dividends({ data }: { data: Data }) {
             </Panel>
             <Panel title="By holding" flush note="A year, using a rough fixed yield for each ETF, rounded down a little.">
                 <div class="scroll income"><table>
-                    <thead><tr><th>Holding</th><th>Before tax</th>{net && <><th>Tax</th><th>After tax</th></>}<th>Yield before tax</th><th>Value</th></tr></thead>
+                    <thead><tr><th>Holding</th><th>Before tax</th><th>Tax</th><th>After tax</th><th>Yield before tax</th><th>Value</th></tr></thead>
                     <tbody>{d.rows.map(r => {
                         const unknown = !r.promotion && r.yield === null;
                         return <tr><td>{r.promotion ? <span class="promo">{r.t}</span> : <a class="link" href={holdingHref(r.t)}>{name(r.t)}</a>}</td>
-                            <td>{unknown ? '?' : net ? money(r.gross) : <b>{money(r.gross)}</b>}</td>
-                            {net && <><td class="muted">{r.tax >= .5 ? money(-r.tax) : '–'}</td><td>{unknown ? '?' : <b>{money(r.year)}</b>}</td></>}
+                            <td class={net ? 'muted' : 'chosen'}>{unknown ? '?' : money(r.gross)}</td>
+                            <td class="muted">{r.tax >= .5 ? money(-r.tax) : '–'}</td><td class={net ? 'chosen' : 'muted'}>{unknown ? '?' : money(r.gross - r.tax)}</td>
                             <td>{r.promotion ? '–' : unknown ? '?' : pct(r.yield!, 1, false)}</td><td>{r.promotion ? '–' : money(r.value)}</td></tr>;
                     })}</tbody>
                 </table></div>

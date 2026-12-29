@@ -12,16 +12,17 @@ const axis = (view: View, digits = 0) => (n: number) => (view.u === 'pct' ? pct(
 function NetWorth({ data, first }: { data: Data; first: Partial<View> }) {
     const [view, set] = useView('networth', first), { c: cur, x: vs } = view, isPct = view.u === 'pct';
     const ws = range(data.weeks, view.r), dates = ws.map(w => w.d), v = ws.map(w => val(w, cur)), x = followXeqt(ws, cur), base = v[0], end = v.at(-1)!;
-    const show = (n: number) => (isPct ? (n / base - 1) * 100 : n), label = view.r === 'all' ? `Since ${date(dates[0])}` : view.r === '52w' ? 'Over 52 weeks' : `In ${view.r}`;
+    const show = (n: number) => (isPct ? (n / base - 1) * 100 : n), label = view.r === 'all' ? `Since ${month(dates[0].slice(0, 7))}` : view.r === '52w' ? 'Over 52 weeks' : `In ${view.r}`;
     return (
-        <Panel title="Net worth" note={vs ? `XEQT: what ${money(base, cur)} would have become if it had only followed XEQT` : undefined} side={<Controls view={view} set={set} years={years(data.weeks)} xeqt />}
+        <Panel title="Net worth" note={vs ? `XEQT alone: if your ${money(base, cur)} had only followed XEQT` : `From ${money(base, cur)} to ${money(end, cur)}`} side={<Controls view={view} set={set} years={years(data.weeks)} xeqt />}
             table={{ head: ['Week', 'Net worth', 'Growth', 'XEQT'], rows: ws.map((w, i) => [date(w.d), money(v[i], cur), both(v[i] - base, (v[i] / base - 1) * 100, cur), money(x[i], cur)]).reverse() }}>
-            {vs && <div class="stats stats--chart">
+            {/* Always there, so that nothing moves when XEQT is switched on. */}
+            <div class={`stats stats--fixed stats--chart${vs ? '' : ' stats--one'}`}>
                 <Stat label={label} value={money(end - base, cur, { sign: true })} sub={pct((end / base - 1) * 100)} v={end - base} />
                 <Stat label="XEQT alone" value={money(x.at(-1)! - base, cur, { sign: true })} sub={pct((x.at(-1)! / base - 1) * 100)} />
                 <Stat label="Difference" value={money(end - x.at(-1)!, cur, { sign: true })} v={end - x.at(-1)!} />
-            </div>}
-            <LineChart label="Net worth by week" height={400} dates={dates} yFmt={axis(view)} series={[{ name: 'You', color: 'var(--c1)', values: v.map(show), end: vs ? 'You' : undefined }, ...(vs ? [{ name: 'XEQT', color: 'var(--ref)', values: x.map(show), reference: true, end: 'XEQT' }] : [])]}
+            </div>
+            <LineChart label="Net worth by week" height={400} fit={x.map(show)} dates={dates} yFmt={axis(view)} series={[{ name: 'You', color: 'var(--c1)', values: v.map(show), end: 'You' }, ...(vs ? [{ name: 'XEQT', color: 'var(--ref)', values: x.map(show), reference: true, end: 'XEQT' }] : [])]}
                 tip={i => ({ title: date(dates[i]), rows: [{ color: 'var(--c1)', label: 'Net worth', value: money(v[i], cur) }, { label: 'Growth', value: both(v[i] - base, (v[i] / base - 1) * 100, cur) }, ...(vs ? [{ color: 'var(--ref)', label: 'XEQT', value: money(x[i], cur) }] : [])] })} />
         </Panel>
     );
@@ -50,14 +51,14 @@ function Tracking({ data }: { data: Data }) {
 function Months({ data }: { data: Data }) {
     const [view, set] = useView('months'), { c: cur, x: vs, g: gains } = view, isPct = view.u === 'pct';
     const get = (s: Step) => (gains ? (isPct ? s.xp : s.xv) : isPct ? s.p - (vs ? s.xp : 0) : s.v - (vs ? s.xv : 0));
-    const ms = new Map(periods(data.weeks, cur, 7).map(s => [s.d, s])), ys = periods(data.weeks, cur, 4).reverse(), max = Math.max(...[...ms.values()].map(s => Math.abs(get(s))));
+    const ms = new Map(periods(data.weeks, cur, 7).map(s => [s.d, s])), ys = periods(data.weeks, cur, 4).reverse(), top = (l: Step[]) => Math.max(...l.map(s => Math.abs(get(s)))), max = top([...ms.values()]), yearMax = top(ys);
     const cell = (s: Step | undefined, year = false) => {
         if (!s) return <td class="heat heat--none" />;
-        const v = get(s), a = year ? 0 : 10 + Math.min(1, Math.abs(v) / max) * 50;
+        const v = get(s), flat = Math.abs(v) < (isPct ? .05 : .5), a = flat ? 0 : 10 + Math.abs(v) / (year ? yearMax : max) * 50;
         return <td class="heat" title={`${s.d.length === 7 ? month(s.d) : s.d}: you ${both(s.v, s.p, cur)}, XEQT ${both(s.xv, s.xp, cur)}`}
-            style={{ background: a ? `color-mix(in srgb, var(${v < 0 ? '--down' : '--up'}) ${a}%, var(--surface))` : undefined }}>{isPct ? pct(v) : short(v, cur, true, true)}</td>;
+            style={{ background: `color-mix(in srgb, var(${v < 0 ? '--down' : '--up'}) ${a}%, var(--surface))` }}>{isPct ? pct(v) : short(v, cur, true, true)}</td>;
     };
-    return <Panel title={gains ? "Months, XEQT's gains" : vs ? 'Months vs XEQT' : 'Months'} note={gains ? 'What XEQT alone would have gained on the same money' : vs ? 'Your growth minus what XEQT would have gained' : 'Your growth'} side={<Controls view={view} set={set} xeqt gains />}><div class="scroll"><table class="heatmap"><thead><tr><th />{MONTHS.map(m => <th>{m}</th>)}<th>Year</th></tr></thead>
+    return <Panel title="Months" note={gains ? 'What XEQT alone would have gained on the same money' : vs ? 'Your growth minus what XEQT would have gained' : 'Your growth'} side={<Controls view={view} set={set} xeqt gains />}><div class="scroll"><table class="heatmap"><thead><tr><th />{MONTHS.map(m => <th>{m}</th>)}<th>Year</th></tr></thead>
         <tbody>{ys.map(y => <tr><th>{y.d}</th>{MONTHS.map((_, i) => cell(ms.get(`${y.d}-${String(i + 1).padStart(2, '0')}`)))}{cell(y, true)}</tr>)}</tbody></table></div></Panel>;
 }
 

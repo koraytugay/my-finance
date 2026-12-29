@@ -90,12 +90,13 @@ function Plot({ n, height, ys, yFmt, xt, band, tip, label, children, padR = PAD.
 
 export interface Series { name: string; color: string; values: (number | null)[]; area?: boolean; reference?: boolean; end?: string }
 
-export function LineChart({ dates, series, yFmt, tip, height = 320, label, marks = [], zero, xTicks }: {
+export function LineChart({ dates, series, yFmt, tip, height = 320, label, marks = [], zero, xTicks, fit = [] }: {
     dates: string[]; series: Series[]; yFmt: (v: number) => string; tip: (i: number) => Tip; height?: number; label: string;
     marks?: { i: number; label: string }[]; zero?: boolean; xTicks?: XTick[];
+    /** Values the axis leaves room for, drawn or not. */ fit?: number[];
 }) {
-    const all = series.flatMap(s => s.values).filter((v): v is number => v !== null);
-    if (!all.length) return <p class="empty">Nothing to show for this range.</p>;
+    const all = [...series.flatMap(s => s.values), ...fit].filter((v): v is number => v !== null);
+    if (!all.length) return <p class="empty" style={{ height: `${height + 28}px` }}>Nothing to show for this range.</p>;
     const ys = ticks(Math.min(...all, zero ? 0 : Infinity), Math.max(...all, zero ? 0 : -Infinity), height < 220 ? 3 : 5);
     return (
         <Plot n={dates.length} height={height} ys={ys} yFmt={yFmt} xt={w => xTicks ?? dateTicks(dates, w)} tip={tip} label={label} padR={series.some(s => s.end) ? 62 : PAD.r}>
@@ -126,7 +127,7 @@ export function BarChart({ dates, values, yFmt, tip, height = 240, label, averag
     dates: string[]; values: number[]; yFmt: (v: number) => string; tip: (i: number) => Tip; height?: number; label: string;
     average?: number; color?: string; xTicks?: XTick[];
 }) {
-    if (!values.length) return <p class="empty">Nothing to show for this range.</p>;
+    if (!values.length) return <p class="empty" style={{ height: `${height + 28}px` }}>Nothing to show for this range.</p>;
     const ys = ticks(Math.min(0, ...values), Math.max(0, ...values), 4);
     return (
         <Plot n={values.length} height={height} ys={ys} yFmt={yFmt} xt={w => xTicks ?? dateTicks(dates, w)} band tip={tip} label={label}>
