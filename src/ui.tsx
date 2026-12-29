@@ -15,7 +15,7 @@ export function Panel({ title, note, side, table, children, flush }: { title: st
     );
 }
 export function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
-    return <div class="segmented" role="group" aria-label={label}>{options.map(([k, l]) => <button type="button" aria-pressed={k === value} onClick={() => onChange(k)}>{l}</button>)}</div>;
+    return <div class="segmented" role="group" aria-label={label}>{options.map(([k, l]) => <button type="button" aria-pressed={k === value} data-label={l} onClick={() => onChange(k)}>{l}</button>)}</div>;
 }
 export const Legend = ({ items }: { items: { name: string; color: string }[] }) => <div class="legend">{items.map(i => <span><i style={{ background: i.color }} />{i.name}</span>)}</div>;
 export const Delta = ({ v, children }: { v: number; children: ComponentChildren }) => <span class={v > 0 ? 'up' : v < 0 ? 'down' : undefined}>{children}</span>;

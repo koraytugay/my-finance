@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Data } from '../types.ts';
-import { activity, dayIndex, movers, type Activity } from '../lib/calc.ts';
+import { activity, dayIndex, isCash, movers, positions, type Activity } from '../lib/calc.ts';
 import { count, date, day, money, name, short, weekday } from '../lib/format.ts';
 import { insights } from '../lib/insights.ts';
 import { LineChart } from '../charts.tsx';
@@ -29,10 +29,11 @@ export function Today({ data }: { data: Data }) {
     const top = mv.list.slice(0, 7), rest = mv.list.slice(7).reduce((s, r) => s + r.v, 0);
     const rows = [
         ...top.map(r => ({ label: name(r.t), v: r.v, text: money(r.v, 'CAD', { sign: true }), href: holdingHref(r.t) })),
-        ...(Math.abs(rest) >= 1 ? [{ label: `${mv.list.length - 7} others`, v: rest, text: money(rest, 'CAD', { sign: true }) }] : []),
-        ...(Math.abs(mv.other) >= 1 ? [{ label: 'Cash & trades', v: mv.other, text: money(mv.other, 'CAD', { sign: true }) }] : []),
+        // Shown at $0 too, so that little moves when the period changes.
+        ...(mv.list.length > 7 ? [{ label: `${mv.list.length - 7} others`, v: rest, text: money(rest, 'CAD', { sign: true }) }] : []),
+        { label: 'Cash & trades', v: mv.other, text: money(mv.other, 'CAD', { sign: true }) },
     ];
-    const acts = activity(data.changes);
+    const acts = activity(data.changes), still = positions(data).filter(p => !isCash(p.t) && !mv.list.some(r => r.t === p.t)).length;
     return (
         <main class="page">
             <section class="hero">
@@ -44,9 +45,9 @@ export function Today({ data }: { data: Data }) {
                     tip={i => ({ title: date(days[i].d), rows: [{ label: 'Net worth', value: money(days[i].cad) }, { label: 'In USD', value: money(days[i].usd, 'USD') }, { label: 'Change', value: i ? money(days[i].cad - days[i - 1].cad, 'CAD', { sign: true }) : '–' }] })} />
             </Panel>
             <div class="columns">
-                <Panel title="What moved it" note={`${money(mv.total, 'CAD', { sign: true })} since ${day(days[from].d)}, by price change`}
-                    side={<Choice label="Period" value={span} onChange={setSpan} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', `Since ${day(days[0].d)}`]]} />}>
-                    <Bars signed rows={rows} />
+                <Panel title="What moved it" note={`${money(mv.total, 'CAD', { sign: true })} since ${day(days[from].d)}`}>
+                    <div class="above"><Choice label="Period" value={span} onChange={setSpan} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', `Since ${day(days[0].d)}`]]} /></div>
+                    <div class="moved"><Bars signed rows={rows} />{still > 0 && mv.list.length < 7 && <p class="muted small">{mv.list.length ? 'The other ' : ''}{still} ETFs didn't change price.</p>}</div>
                 </Panel>
                 <Panel title="Recent changes" flush note="Shares and cash, from your sheet">
                     <ActivityList list={more ? acts : acts.slice(0, 9)} />
