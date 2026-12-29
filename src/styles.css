@@ -46,8 +46,6 @@ nav a[aria-current] { background: var(--ink); color: #fff; }
 .segmented button { border: 0; background: none; padding: 7px 12px; border-radius: 7px; font-size: 14px; color: var(--ink-2); }
 /* Room for the bold text, so that nothing moves when another button is chosen. */
 .segmented button::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
-/* The height of its nine rows, also when fewer ETFs moved. */
-.moved { min-height: 270px; } .moved p { margin-top: 16px; }
 .segmented button[aria-pressed='true'] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 .check { display: flex; gap: 8px; align-items: center; cursor: pointer; } .check input { width: 17px; height: 17px; accent-color: var(--c1); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); } .legend span { display: flex; align-items: center; gap: 6px; } .legend i { width: 10px; height: 10px; border-radius: 3px; }
@@ -73,7 +71,7 @@ th button { border: 0; background: none; padding: 0; font-weight: 600; }
 .holdings td { height: 62px; } .holdings .spark { display: inline-block; vertical-align: middle; }
 .weight { display: inline-block; width: 70px; height: 6px; margin-right: 10px; border-radius: 3px; background: var(--sunken); vertical-align: middle; text-align: left; } .weight i { display: block; height: 100%; border-radius: 3px; background: var(--c1); }
 
-.bars { display: grid; gap: 11px; } .bars__row { display: grid; grid-template-columns: minmax(90px, 150px) 1fr minmax(76px, auto); gap: 12px; align-items: center; }
+.bars { display: grid; grid-auto-rows: minmax(21px, auto); gap: 11px; } .bars__row { display: grid; grid-template-columns: minmax(90px, 150px) 1fr minmax(76px, auto); gap: 12px; align-items: center; }
 .bars__label { font-size: 14px; font-weight: 500; } .bars__track i { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; } .bars__value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; } .bars__value small { font-weight: 400; margin-left: 8px; display: inline-block; min-width: 66px; }
 .activity { list-style: none; margin: 8px 0 0; padding: 0; } .activity li { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; padding: 9px 20px; align-items: baseline; border-top: 1px solid #EFEDE7; } .activity__what { display: flex; flex-direction: column; }
 .more { width: 100%; border: 0; border-top: 1px solid var(--line); background: none; padding: 12px; font-weight: 600; font-size: 14px; border-radius: 0 0 14px 14px; } .more:hover { background: var(--bg); }

@@ -23,17 +23,18 @@ export function Today({ data }: { data: Data }) {
     const [span, setSpan] = useState<'day' | 'week' | 'month' | 'all'>('day');
     const [more, setMore] = useState(false), [all, setAll] = useState(false), found = insights(data);
     const { weeks, days } = data, now = weeks.at(-1)!, prev = weeks.at(-2)!, today = days.at(-1)!;
-    // From the last weekly record of the week or month before.
-    const base = span === 'week' ? prev : span === 'month' ? weeks.findLast(w => w.d.slice(0, 7) < now.d.slice(0, 7)) ?? weeks[0] : null;
-    const end = days.length - 1, from = base ? dayIndex(data, base.d) : span === 'day' ? Math.max(0, end - 1) : 0, mv = movers(data, from, end, base?.cad);
-    const top = mv.list.slice(0, 7), rest = mv.list.slice(7).reduce((s, r) => s + r.v, 0);
-    const rows = [
-        ...top.map(r => ({ label: name(r.t), v: r.v, text: money(r.v, 'CAD', { sign: true }), href: holdingHref(r.t) })),
-        // Shown at $0 too, so that little moves when the period changes.
-        ...(mv.list.length > 7 ? [{ label: `${mv.list.length - 7} others`, v: rest, text: money(rest, 'CAD', { sign: true }) }] : []),
-        { label: 'Cash & trades', v: mv.other, text: money(mv.other, 'CAD', { sign: true }) },
-    ];
-    const acts = activity(data.changes), still = positions(data).filter(p => !isCash(p.t) && !mv.list.some(r => r.t === p.t)).length;
+    const end = days.length - 1, moves = (p: typeof span) => {
+        // Week and Month start at the last weekly record before them.
+        const base = p === 'week' ? prev : p === 'month' ? weeks.findLast(w => w.d.slice(0, 7) < now.d.slice(0, 7)) ?? weeks[0] : null;
+        const from = base ? dayIndex(data, base.d) : p === 'day' ? Math.max(0, end - 1) : 0, mv = movers(data, from, end, base?.cad);
+        // Also the ETFs that didn't move. One bought during the period is left out: it counts under trades.
+        const still = positions(data).filter(h => !isCash(h.t) && data.tickers[h.t].shares[from] && !mv.list.some(m => m.t === h.t)).map(h => ({ t: h.t, v: 0 }));
+        return [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, href: holdingHref(m.t) as string | undefined })), { label: 'Cash & trades', v: mv.other, href: undefined }]
+            .map(m => ({ ...m, text: money(m.v, 'CAD', { sign: true }) }));
+    };
+    // The height of the longest list (21px rows, 11px apart), so that nothing moves when the period changes.
+    const longest = Math.max(...(['day', 'week', 'month', 'all'] as const).map(p => moves(p).length));
+    const acts = activity(data.changes);
     return (
         <main class="page">
             <section class="hero">
@@ -47,11 +48,11 @@ export function Today({ data }: { data: Data }) {
             <div class="columns">
                 <Panel title="What moved it"
                     side={<Choice label="Period" value={span} onChange={setSpan} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', `Since ${day(days[0].d)}`]]} />}>
-                    <div class="moved"><Bars signed rows={rows} />{still > 0 && mv.list.length < 7 && <p class="muted small">{mv.list.length ? 'The other ' : ''}{still} ETFs didn't change price.</p>}</div>
+                    <div style={{ minHeight: `${longest * 32 - 11}px` }}><Bars signed rows={moves(span)} /></div>
                 </Panel>
                 <Panel title="Recent changes" flush note="Shares and cash, from your sheet">
-                    <ActivityList list={more ? acts : acts.slice(0, 9)} />
-                    {acts.length > 9 && <button type="button" class="more" onClick={() => setMore(!more)}>{more ? 'Show fewer' : `Show all ${acts.length}`}</button>}
+                    <ActivityList list={more ? acts : acts.slice(0, 13)} />
+                    {acts.length > 13 && <button type="button" class="more" onClick={() => setMore(!more)}>{more ? 'Show fewer' : `Show all ${acts.length}`}</button>}
                 </Panel>
             </div>
         </main>

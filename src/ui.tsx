@@ -30,7 +30,7 @@ export function Bars({ rows, signed, max: top, color = 'var(--plain)' }: { signe
     const max = top ?? Math.max(...rows.map(r => Math.abs(r.v)), 1e-9);
     return <div class="bars">{rows.map(r => <div class="bars__row">
         <span class="bars__label">{r.href ? <a href={r.href}>{r.label}</a> : r.label}</span>
-        <span class="bars__track"><i style={{ width: `${Math.abs(r.v) / max * 100}%`, background: signed ? (r.v < 0 ? 'var(--down)' : 'var(--up)') : color }} /></span>
+        <span class="bars__track">{Math.abs(r.v) >= .5 && <i style={{ width: `${Math.abs(r.v) / max * 100}%`, background: signed ? (r.v < 0 ? 'var(--down)' : 'var(--up)') : color }} />}</span>
         <span class="bars__value">{r.text}{r.sub && <small class="muted">{r.sub}</small>}</span>
     </div>)}</div>;
 }
