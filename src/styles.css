@@ -55,9 +55,9 @@ nav a[aria-current] { background: var(--ink); color: #fff; }
 
 .plot { position: relative; touch-action: pan-y; } .plot svg { display: block; }
 .plot text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; } .plot text.strong { fill: var(--ink); font-weight: 600; }
-.plot text.up { fill: var(--up-ink); } .plot text.down { fill: var(--down-ink); }
+.plot text.side { fill: #000; } .plot text.down { fill: var(--down-ink); }
 .plot text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
-.gridline { stroke: #DAD7CD; } .axis { stroke: #BDBAB0; } .cursor { stroke: #8B8D93; } .cursor--dark { stroke: var(--ink); }
+.gridline { stroke: #DAD7CD; } .axis { stroke: #000; stroke-width: 2; stroke-linecap: square; } .cursor { stroke: #8B8D93; } .cursor--dark { stroke: var(--ink); }
 .reference { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; } .ring { stroke: var(--surface); stroke-width: 2; }
 .minor { stroke: #EFEDE6; }
 /* Fixed height, so moving over a chart never moves the page. */

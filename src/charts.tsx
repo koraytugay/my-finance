@@ -82,7 +82,8 @@ function Plot({ n, height, ys, yFmt, xt, band, tip, label, children, padR = PAD.
             {w > 0 && n > 0 && <svg width={w} height={height} aria-hidden="true">
                 {height >= 200 && minor(ys).map(v => <line x1={l} x2={w - padR} y1={y(v)} y2={y(v)} class="minor" />)}
                 {xt(pw).map(k => { const px = x(k.i) - (band ? bw / 2 : 0); return <line x1={px} x2={px} y1={PAD.t} y2={height - PAD.b} class={k.label ? 'gridline' : 'minor'} />; })}
-                {ys.map(v => <g><line x1={l} x2={w - padR} y1={y(v)} y2={y(v)} class={v === 0 ? 'axis' : 'gridline'} /><text x={l - 8} y={y(v) + 4} text-anchor="end" class={lo < 0 && v ? (v < 0 ? 'down' : 'up') : undefined}>{yFmt(v)}</text></g>)}
+                {ys.map(v => <g><line x1={l} x2={w - padR} y1={y(v)} y2={y(v)} class={v === (ys.includes(0) ? 0 : lo) ? 'axis' : 'gridline'} /><text x={l - 8} y={y(v) + 4} text-anchor="end" class="side">{yFmt(v)}</text></g>)}
+                <line x1={l} x2={l} y1={PAD.t} y2={height - PAD.b} class="axis" />
                 {xt(pw).map(k => <text x={x(k.i)} y={height - 7} text-anchor="middle">{k.label}</text>)}
                 {children({ x, y, w, l, on: at, bw })}
             </svg>}
