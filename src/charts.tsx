@@ -55,17 +55,19 @@ const PAD = { l: 82, r: 16, t: 14, b: 26 };
 function Plot({ n, height, ys, yFmt, xt, band, tip, label, children, padR = PAD.r }: {
     n: number; height: number; ys: number[]; yFmt: (v: number) => string; xt: (w: number) => XTick[]; band?: boolean; padR?: number;
     tip: (i: number) => Tip; label: string;
-    children: (g: { x: (i: number) => number; y: (v: number) => number; w: number; on: number | null; bw: number }) => ComponentChildren;
+    children: (g: { x: (i: number) => number; y: (v: number) => number; w: number; l: number; on: number | null; bw: number }) => ComponentChildren;
 }) {
     const [ref, w] = useWidth();
     const [on, setOn] = useState<number | null>(null);
-    const pw = Math.max(1, w - PAD.l - padR), ph = height - PAD.t - PAD.b, lo = ys[0], hi = ys.at(-1)!;
+    // On phones only as wide as the labels need; elsewhere always the same, so that nothing moves when the unit changes.
+    const l = w < 560 ? Math.min(PAD.l, 14 + 7 * Math.max(...ys.map(v => yFmt(v).length))) : PAD.l;
+    const pw = Math.max(1, w - l - padR), ph = height - PAD.t - PAD.b, lo = ys[0], hi = ys.at(-1)!;
     const bw = pw / n;
-    const x = (i: number) => PAD.l + (band ? (i + .5) * bw : n > 1 ? i / (n - 1) * pw : pw / 2);
+    const x = (i: number) => l + (band ? (i + .5) * bw : n > 1 ? i / (n - 1) * pw : pw / 2);
     const y = (v: number) => PAD.t + (hi - v) / (hi - lo) * ph;
     const at = on !== null && on < n ? on : null;
     const move = (e: PointerEvent) => {
-        const px = e.clientX - ref.current!.getBoundingClientRect().left - PAD.l;
+        const px = e.clientX - ref.current!.getBoundingClientRect().left - l;
         setOn(Math.max(0, Math.min(n - 1, band ? Math.floor(px / bw) : Math.round(px / pw * (n - 1)))));
     };
     const key = (e: KeyboardEvent) => {
@@ -78,11 +80,11 @@ function Plot({ n, height, ys, yFmt, xt, band, tip, label, children, padR = PAD.
         <div class="plot" ref={ref} style={{ height }} tabIndex={0} role="group" aria-label={`${label}. Use the arrow keys to read values.`}
             onPointerMove={move} onPointerDown={move} onPointerLeave={() => setOn(null)} onKeyDown={key} onBlur={() => setOn(null)}>
             {w > 0 && n > 0 && <svg width={w} height={height} aria-hidden="true">
-                {height >= 200 && minor(ys).map(v => <line x1={PAD.l} x2={w - padR} y1={y(v)} y2={y(v)} class="minor" />)}
+                {height >= 200 && minor(ys).map(v => <line x1={l} x2={w - padR} y1={y(v)} y2={y(v)} class="minor" />)}
                 {xt(pw).map(k => { const px = x(k.i) - (band ? bw / 2 : 0); return <line x1={px} x2={px} y1={PAD.t} y2={height - PAD.b} class={k.label ? 'gridline' : 'minor'} />; })}
-                {ys.map(v => <g><line x1={PAD.l} x2={w - padR} y1={y(v)} y2={y(v)} class={v === 0 ? 'axis' : 'gridline'} /><text x={PAD.l - 8} y={y(v) + 4} text-anchor="end" class={lo < 0 && v ? (v < 0 ? 'down' : 'up') : undefined}>{yFmt(v)}</text></g>)}
+                {ys.map(v => <g><line x1={l} x2={w - padR} y1={y(v)} y2={y(v)} class={v === 0 ? 'axis' : 'gridline'} /><text x={l - 8} y={y(v) + 4} text-anchor="end" class={lo < 0 && v ? (v < 0 ? 'down' : 'up') : undefined}>{yFmt(v)}</text></g>)}
                 {xt(pw).map(k => <text x={x(k.i)} y={height - 7} text-anchor="middle">{k.label}</text>)}
-                {children({ x, y, w, on: at, bw })}
+                {children({ x, y, w, l, on: at, bw })}
             </svg>}
         </div>
     </>
@@ -132,7 +134,7 @@ export function BarChart({ dates, values, yFmt, tip, height = 240, label, averag
     const ys = ticks(Math.min(0, ...values), Math.max(0, ...values), 4);
     return (
         <Plot n={values.length} height={height} ys={ys} yFmt={yFmt} xt={w => xTicks ?? dateTicks(dates, w)} band tip={tip} label={label}>
-            {({ x, y, w, on, bw }) => {
+            {({ x, y, w, l, on, bw }) => {
                 const b = Math.min(24, Math.max(1.5, bw - 2)), r = Math.min(4, b / 2);
                 return <>
                     {values.map((v, i) => {
@@ -140,7 +142,7 @@ export function BarChart({ dates, values, yFmt, tip, height = 240, label, averag
                         return <path opacity={on === null || on === i ? 1 : .45} fill={color ?? (v < 0 ? 'var(--down)' : 'var(--up)')}
                             d={`M${x0},${y0}v${s * (h - q)}q0,${s * q} ${q},${s * q}h${b - 2 * q}q${q},0 ${q},${-s * q}v${-s * (h - q)}z`} />;
                     })}
-                    {average !== undefined && <line x1={PAD.l} x2={w - PAD.r} y1={y(average)} y2={y(average)} class="reference" />}
+                    {average !== undefined && <line x1={l} x2={w - PAD.r} y1={y(average)} y2={y(average)} class="reference" />}
                 </>;
             }}
         </Plot>

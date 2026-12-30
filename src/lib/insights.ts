@@ -83,7 +83,7 @@ export function insights(data: Data): Insight[] {
 
     const w52 = range(weeks, '52w'), x = followXeqt(w52, cur).at(-1)!, diff = val(w52.at(-1)!, cur) - x;
     add({
-        id: 'xeqt', title: `${money(Math.abs(diff))} ${diff >= 0 ? 'ahead of' : 'behind'} XEQT`, href: '#/growth?r=52w&x=1', score: 56,
+        id: 'xeqt', title: `${money(diff, cur, { sign: true })} vs XEQT`, href: '#/growth?r=52w&x=1', score: 56,
         text: `Over 52 weeks you grew ${pct((val(w52.at(-1)!, cur) / val(w52[0], cur) - 1) * 100)}; XEQT did ${pct((x / val(w52[0], cur) - 1) * 100)}.`,
         chart: { type: 'line', values: followXeqt(w52, cur).map((v, i) => w52[i].cad - v), ends: [`${date(w52[0].d)} · even`, `Now · ${money(diff, cur, { sign: true })}`] },
     });

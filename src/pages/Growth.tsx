@@ -63,24 +63,17 @@ function Months({ data }: { data: Data }) {
         <tbody>{ys.map(y => <tr><th>{y.d}</th>{MONTHS.map((_, i) => cell(ms.get(`${y.d}-${String(i + 1).padStart(2, '0')}`)))}{cell(y, true)}</tr>)}</tbody></table></div></Panel>;
 }
 
-function WeeksVsXeqt({ data }: { data: Data }) {
-    const [view, set] = useView('weeks-xeqt', {}, { r: '52w', u: 'pct' }), { c: cur } = view, isPct = view.u === 'pct';
-    const steps = weekly(range(data.weeks, view.r), cur), p = steps.map(s => s.p - s.xp), v = steps.map(s => s.v - s.xv), bars = isPct ? p : v;
-    const avg = sum(bars) / bars.length, beat = p.filter(b => b > 0).length;
-    return <Panel title="Weekly Performance vs XEQT" note={`Beat XEQT in ${beat} of ${bars.length} weeks (${pct(beat / bars.length * 100, 0, false)}). Average ${isPct ? pct(avg, 2) : money(avg, cur, { sign: true })} a week.`} side={<Controls view={view} set={set} years={years(data.weeks)} />}
-        table={{ head: ['Week', 'Difference', 'You', 'XEQT'], rows: steps.map((s, i) => [date(s.d), both(v[i], p[i], cur), pct(s.p, 2), pct(s.xp, 2)]).reverse() }}>
-        <BarChart label="Difference from XEQT by week" height={280} dates={steps.map(s => s.d)} values={bars} yFmt={axis(view, 1)} average={avg}
-            tip={i => ({ title: date(steps[i].d), rows: [{ label: 'Difference', value: `${money(v[i], cur, { sign: true })} (${pct(p[i], 2)})` }, { label: 'You', value: pct(steps[i].p, 2) }, { label: 'XEQT', value: pct(steps[i].xp, 2) }] })} />
-    </Panel>;
-}
-
 function Weeks({ data }: { data: Data }) {
-    const [view, set] = useView('weeks'), { c: cur } = view, isPct = view.u === 'pct';
-    const steps = weekly(range(data.weeks, view.r), cur), bars = steps.map(s => (isPct ? s.p : s.v)), avg = sum(bars) / bars.length;
-    return <Panel title="Weekly Net Worth Change" note={`${bars.filter(b => b > 0).length} of ${bars.length} weeks were up. Average ${isPct ? pct(avg, 2) : money(avg, cur, { sign: true })}.`} side={<Controls view={view} set={set} years={years(data.weeks)} />}
-        table={{ head: ['Week', 'Change', 'Net worth'], rows: steps.map((s, i) => [date(s.d), both(s.v, s.p, cur), money(val(range(data.weeks, view.r)[i + 1], cur), cur)]).reverse() }}>
-        <BarChart label="Change by week" height={280} dates={steps.map(s => s.d)} values={bars} yFmt={axis(view)} average={avg}
-            tip={i => ({ title: date(steps[i].d), rows: [{ label: 'Change', value: both(steps[i].v, steps[i].p, cur) }, { label: 'Net worth', value: money(val(range(data.weeks, view.r)[i + 1], cur), cur) }] })} />
+    const [view, set] = useView('weeks'), { c: cur, x: vs } = view, isPct = view.u === 'pct', ws = range(data.weeks, view.r), steps = weekly(ws, cur);
+    const v = steps.map(s => s.v - (vs ? s.xv : 0)), p = steps.map(s => s.p - (vs ? s.xp : 0)), bars = isPct ? p : v, avg = sum(bars) / bars.length;
+    // Beating XEQT is about the percentages, whatever the unit shown.
+    const good = (vs ? p : bars).filter(b => b > 0).length, average = `Average ${isPct ? pct(avg, 2) : money(avg, cur, { sign: true })} a week.`;
+    return <Panel title="Weekly change" note={`${vs ? `Beat XEQT in ${good} of ${bars.length} weeks (${pct(good / bars.length * 100, 0, false)}).` : `${good} of ${bars.length} weeks were up.`} ${average}`} side={<Controls view={view} set={set} years={years(data.weeks)} xeqt />}
+        table={vs ? { head: ['Week', 'Difference', 'You', 'XEQT'], rows: steps.map((s, i) => [date(s.d), both(v[i], p[i], cur), pct(s.p, 2), pct(s.xp, 2)]).reverse() }
+            : { head: ['Week', 'Change', 'Net worth'], rows: steps.map((s, i) => [date(s.d), both(s.v, s.p, cur), money(val(ws[i + 1], cur), cur)]).reverse() }}>
+        <BarChart label={vs ? 'Difference from XEQT by week' : 'Change by week'} height={280} dates={steps.map(s => s.d)} values={bars} yFmt={axis(view, 1)} average={avg}
+            tip={i => ({ title: date(steps[i].d), rows: vs ? [{ label: 'Difference', value: `${money(v[i], cur, { sign: true })} (${pct(p[i], 2)})` }, { label: 'You', value: pct(steps[i].p, 2) }, { label: 'XEQT', value: pct(steps[i].xp, 2) }]
+                : [{ label: 'Change', value: both(v[i], p[i], cur) }, { label: 'Net worth', value: money(val(ws[i + 1], cur), cur) }] })} />
     </Panel>;
 }
 
@@ -109,5 +102,5 @@ function Highs({ data }: { data: Data }) {
 export function Growth({ data, route }: { data: Data; route: Route }) {
     // Links from Today can open the first chart in a given view.
     const q = route.query, r = q.get('r'), c = q.get('c'), first: Partial<View> = { ...(r && { r }), ...(c && { c: c as Currency }), ...(q.get('x') && { x: true }) };
-    return <main class="page"><NetWorth key={q.toString()} data={data} first={first} /><Tracking data={data} /><WeeksVsXeqt data={data} /><Weeks data={data} /><Months data={data} /><BelowHigh data={data} /><Highs data={data} /></main>;
+    return <main class="page"><NetWorth key={q.toString()} data={data} first={first} /><Tracking data={data} /><Weeks data={data} /><Months data={data} /><BelowHigh data={data} /><Highs data={data} /></main>;
 }
