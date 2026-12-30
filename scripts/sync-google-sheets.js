@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const dns = require('dns');
-const { encrypt, decrypt } = require('./crypto-utils');
+const { decrypt } = require('./crypto-utils');
 const { enrichWithLivePrices } = require('./price-fetcher');
 
 // Prefer IPv4 first to avoid IPv6 connection timeouts on CI/GitHub Actions runners
@@ -12,8 +12,6 @@ if (dns.setDefaultResultOrder) {
 
 const ROOT_DIR = path.join(__dirname, '..');
 const ENCRYPTED_DIR = path.join(ROOT_DIR, 'encrypted');
-const HOLDINGS_ENC = path.join(ENCRYPTED_DIR, 'holdings.enc');
-const HISTORY_ENC = path.join(ENCRYPTED_DIR, 'history.enc');
 const GOOGLE_KEY_ENC = path.join(ENCRYPTED_DIR, 'google-key.enc');
 const SPREADSHEET_ID = process.env.GOOGLE_SPREADSHEET_ID || '1ofMWRVDjxR1DsEkqWkURfTTyvbO23k2l4YBXUpSx4fM';
 
@@ -143,8 +141,10 @@ function parseNumber(val) {
   return isNaN(num) ? 0 : num;
 }
 
-async function fetchTab(spreadsheetId, tabName, token) {
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(tabName)}?valueRenderOption=FORMATTED_VALUE`;
+const TABS = ['ETF Facts', 'Holdings', 'Carry Over'];
+
+async function fetchTab(spreadsheetId, tabName, token, render = 'FORMATTED_VALUE') {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(tabName)}?valueRenderOption=${render}&dateTimeRenderOption=FORMATTED_STRING`;
   const res = await fetchWithRetry(url, {
     headers: { Authorization: 'Bearer ' + token },
     timeoutMs: 25000
@@ -388,44 +388,19 @@ async function fetchGoogleSheetsData(password, spreadsheetId = SPREADSHEET_ID) {
     // If public API check fails, Google Sheets prices remain intact
   }
 
-  return { tickersRegistry, holdings, history };
+  return { tickersRegistry, holdings, history, tabs: { 'ETF Facts': etfFactsRows, Holdings: holdingsRows, 'Carry Over': carryRows } };
 }
 
-async function syncGoogleSheets(password = process.env.PORTFOLIO_PASSWORD || process.argv[2]) {
-  if (!password) {
-    console.error('Error: PORTFOLIO_PASSWORD environment variable or argument is required.');
-    process.exit(1);
-  }
-
-  const { tickersRegistry, holdings, history } = await fetchGoogleSheetsData(password);
-
-  if (!fs.existsSync(ENCRYPTED_DIR)) {
-    fs.mkdirSync(ENCRYPTED_DIR, { recursive: true });
-  }
-
-  const encHoldings = encrypt(holdings, password);
-  fs.writeFileSync(HOLDINGS_ENC, JSON.stringify(encHoldings, null, 2));
-
-  const encHistory = encrypt(history, password);
-  fs.writeFileSync(HISTORY_ENC, JSON.stringify(encHistory, null, 2));
-
-  console.log('✓ Encrypted data updated successfully.');
-}
-
-if (require.main === module) {
-  const pwd = process.argv[2] || process.env.PORTFOLIO_PASSWORD;
-  if (!pwd) {
-    console.error('\n[Fatal Error in Google Sheets Sync] PORTFOLIO_PASSWORD environment variable or command-line argument is required.');
-    process.exit(1);
-  }
-  syncGoogleSheets(pwd).catch(err => {
-    console.error('\n[Fatal Error in Google Sheets Sync]', err.message);
-    process.exit(1);
-  });
+/** What was typed in each tab, formulas included. */
+async function fetchFormulas(password, spreadsheetId = SPREADSHEET_ID) {
+  const token = await getAccessToken(loadGoogleKey(password));
+  const formulas = {};
+  for (const tab of TABS) formulas[tab] = await fetchTab(spreadsheetId, tab, token, 'FORMULA');
+  return formulas;
 }
 
 module.exports = {
   fetchGoogleSheetsData,
-  syncGoogleSheets,
+  fetchFormulas,
   loadGoogleKey
 };

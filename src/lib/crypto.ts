@@ -1,4 +1,4 @@
-export interface Locked { iterations: number; salt: string; iv: string; tag?: string; data: string }
+export interface Locked { iterations: number; salt: string; iv: string; tag?: string; data: string; /** Compressed before it was encrypted. */ gzip?: boolean }
 const bytes = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 /** Opens a file made by my-finance (separate `tag`) or by scripts/build-data.ts (tag at the end of `data`). */
@@ -9,6 +9,8 @@ export async function decrypt<T>(p: Locked, password: string): Promise<T> {
         base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const data = bytes(p.data), tag = p.tag ? bytes(p.tag) : new Uint8Array(), all = new Uint8Array(data.length + tag.length);
     all.set(data); all.set(tag, data.length);
-    try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(p.iv) }, key, all))); }
+    let plain: ArrayBuffer;
+    try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(p.iv) }, key, all); }
     catch { throw new Error('That password does not open the data.'); }
+    return new Response(p.gzip ? new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip')) : plain).json();
 }

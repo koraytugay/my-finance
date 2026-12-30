@@ -15,6 +15,7 @@ scratch/
 
 # Plaintext Decrypted Files (Keep personal quantities private)
 *.csv
+restored/
 encrypted/*.csv
 encrypted/*.json
 *.decrypted.*

@@ -31,17 +31,26 @@ npm run data
 npm start           # http://localhost:7990
 ```
 
+## A sync failed because the sheet looks broken
+Nothing was saved, and the site still shows the last good sync. The run's log says what is wrong: no holdings, a Count that is not a number, finished weeks missing,
+or a total that changed by more than 20% since the last sync. Fix the sheet. If the change is real: GitHub → Actions → Sync Google Sheets Portfolio → Run workflow, with "accept" ticked.
+
+## Rebuild the sheet
+1. `npm run restore` writes the last saved copy as CSV files in `restored/`, which git ignores. An older copy: `git checkout <commit> -- encrypted/sheet.enc` first.
+2. In a new Google Sheet, import each `<tab>.csv` in its own tab with the same name (`ETF Facts`, `Holdings`, `Carry Over`). `<tab> (values).csv` is what the cells showed, to compare.
+3. Share it with the service account (README.md) as a viewer, and put its id in `SPREADSHEET_ID` in `scripts/sync-google-sheets.js`.
+4. Delete `restored/`: it is not encrypted.
+
 ## Change the password
 The old versions of the files stay readable with the old password, in this repository's history and in any copy of it. A new password protects only what is synced from then on.
 Do this when the markets are closed, so that no sync runs meanwhile. With `PORTFOLIO_PASSWORD` still the old one:
 
-1. `git pull`, then `npm run settings` and keep what it shows.
-2. `NEW_PASSWORD=… npm run save-days` saves all the days so far in `encrypted/days.enc`, with the new password. Without this they are lost.
+1. `git pull`
+2. `NEW_PASSWORD=… npm run rekey` encrypts every file in `encrypted/` again. It changes nothing unless all of them open.
 3. Set `PORTFOLIO_PASSWORD` to the new one.
 4. Make a new key for the Google service account (link in README.md), then `npm run encrypt-key -- <downloaded file>`. Delete the downloaded file, and the old key at Google.
-5. `npm run sync`, and save the settings again with `npm run settings -- --set`.
-6. `npm run data` must still show all the days.
-7. Change the `PORTFOLIO_PASSWORD` secret on GitHub (Settings → Secrets and variables → Actions), commit `encrypted/` and `data/`, and push.
+5. `npm run data` must still show all the days.
+6. Change the `PORTFOLIO_PASSWORD` secret on GitHub (Settings → Secrets and variables → Actions), commit `encrypted/`, and push.
 
 ## Go back to the old site
 The last version of it is tagged `old-site`. Restore its files in a new commit, and set GitHub → Settings → Pages → Source back to "Deploy from a branch", `main`, `/`.

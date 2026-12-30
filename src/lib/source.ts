@@ -10,10 +10,18 @@ export interface Row { date: string; stocks: number; fixed: number; preciousMeta
 export interface Benchmarks { benchmarks: { XEQT: { weeklyPrices: number[]; currentPrice?: number } } }
 /** The holdings at the last sync of a day. */
 export interface Snapshot { d: string; holdings: Holding[]; fx: number }
+/** encrypted/days/<d>.enc, see scripts/day-files.js. `t` is the last sync's time. */
+export interface DayFile extends Snapshot { t: string; syncs: Sync[] }
 export interface Latest { rows: Row[]; benchmarks: Benchmarks; synced: string }
 
 /** The day in Toronto. */
 export const dayOf = (t: string) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+/** Every day from `a` to `b`, both included. */
+export function daysBetween(a: string, b: string) {
+    const out: string[] = [];
+    for (let t = Date.parse(a); t <= Date.parse(b); t += 864e5) out.push(new Date(t).toISOString().slice(0, 10));
+    return out;
+}
 export const empty = (): Data => ({ synced: '', weeks: [], days: [], syncs: [], lots: [], tickers: {}, changes: [], promotion: null });
 
 /** Adds a day, or replaces the last one when it is the same day. */
@@ -55,9 +63,9 @@ export function addDay(data: Data, { d, holdings, fx }: Snapshot) {
     data.lots = lots;
 }
 
-export const xeqtOf = ({ benchmarks: { XEQT: x } }: Benchmarks) => x.currentPrice ?? x.weeklyPrices.at(-1)!;
+const xeqtOf = ({ benchmarks: { XEQT: x } }: Benchmarks) => x.currentPrice ?? x.weeklyPrices.at(-1)!;
 /** Whether a sync belongs to the week in progress; `before` is the date of the last finished week. */
-export const inWeek = (t: string, before: string) => dayOf(t) > before;
+const inWeek = (t: string, before: string) => dayOf(t) > before;
 /** Adds syncs of the week in progress, and drops those of the weeks before it. */
 export function addSyncs(data: Data, syncs: Sync[]) {
     const before = data.weeks.at(-2)?.d ?? '', all = new Map([...data.syncs ?? [], ...syncs].map(s => [new Date(s.t).toISOString(), s]));

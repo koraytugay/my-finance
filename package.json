@@ -12,7 +12,9 @@
     "sync": "node sync.js",
     "encrypt-key": "node scripts/encrypt-google-key.js",
     "settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/settings.ts",
-    "save-days": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-data.ts --save"
+    "backfill": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backfill.ts",
+    "restore": "node scripts/restore-sheet.js",
+    "rekey": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/rekey.ts"
   },
   "dependencies": { "preact": "^11.3.0" },
   "devDependencies": {

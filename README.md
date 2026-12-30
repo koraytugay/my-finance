@@ -9,19 +9,25 @@ Read [AGENTS.md](AGENTS.md) before changing anything, and [HOWTO.md](HOWTO.md) f
 
 ## How it works
 
-1. The Google Sheet `July2026` (`ETF Facts`, `Holdings`, `Carry Over`) is the only source.
+1. The Google Sheet `July2026` (`ETF Facts`, `Holdings`, `Carry Over`) is the only input. What it said on each day is kept in this repository, in `encrypted/`, so nothing is lost if the sheet breaks.
 2. cron-job.org calls GitHub during market hours (`repository_dispatch`, event `sync-portfolio`), which runs `.github/workflows/daily-pipeline.yml`.
-   It runs `sync.js`: reads the sheet, encrypts it into `encrypted/holdings.enc` and `encrypted/history.enc`, updates `data/` (public prices and
+   It runs `sync.js`: reads the sheet, stops if it looks broken (`scripts/check-sync.js`), writes the files below, updates `data/` (public prices and
    exchange rates) and commits.
-3. `.github/workflows/site.yml` publishes the site on every push of mine to `main` and once a day. `scripts/build-data.ts` reads the encrypted files and the last
-   version of each day in the git history (and every sync of the week in progress), and writes one encrypted `data.enc`. The syncs don't start it.
+3. `.github/workflows/site.yml` publishes the site on every push of mine to `main` and once a day. `scripts/build-data.ts` turns the encrypted files into one
+   encrypted `data.enc`. The syncs don't start it.
 4. The browser opens `data.enc` with the typed password, then downloads newer syncs straight from GitHub (`src/lib/load.ts`): on opening, on changing page and
    on coming back to the tab, at most every 2 minutes. This needs the repository to be public.
 
 Everything private is encrypted with AES-256-GCM, with a key made from the password (PBKDF2). The password is only in the `PORTFOLIO_PASSWORD` secret on
 GitHub and, until the tab is closed, in the browser tab.
 
-The daily values exist only in the git history, so it must not be squashed or rewritten (see HOWTO.md).
+| `encrypted/` | |
+| :--- | :--- |
+| `days/YYYY-MM-DD.enc` | the record: holdings, prices and exchange rate at the day's last sync, and the total at every sync. Only today's ever changes |
+| `history.enc` | the weekly rows of `Carry Over` |
+| `sheet.enc` | the three tabs as typed, formulas included; written when something in them is edited |
+| `holdings.enc` | the holdings at the last sync |
+| `settings.enc`, `google-key.enc` | the promotion; the key that reads the sheet |
 
 ## Code
 
@@ -35,7 +41,7 @@ The daily values exist only in the git history, so it must not be squashed or re
 | `PORTFOLIO_PASSWORD=… npm run data` | builds `public/data.enc` for local use |
 | `npm start` | http://localhost:7990 |
 | `npm test`, `npm run typecheck`, `npm run build` | checks |
-| `npm run sync`, `encrypt-key`, `settings`, `save-days` | see HOWTO.md |
+| `npm run sync`, `encrypt-key`, `settings`, `restore`, `rekey`, `backfill` | see HOWTO.md |
 
 ## Webhook
 

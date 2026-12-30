@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const ALGORITHM = 'aes-256-gcm';
 const KEY_LEN = 32;
@@ -18,19 +19,22 @@ function deriveKey(password, salt) {
  * Encrypts a string or object using AES-256-GCM.
  * Output format is JSON containing base64 encoded salt, iv, tag, and ciphertext.
  * This is 100% compatible with Web Crypto API in browsers.
+ * With `gzip`, the text is compressed first: for files that are committed often.
  */
-function encrypt(data, password) {
-  const plaintext = typeof data === 'string' ? data : JSON.stringify(data);
+function encrypt(data, password, { gzip = false } = {}) {
+  const text = Buffer.from(typeof data === 'string' ? data : JSON.stringify(data), 'utf8');
+  const plaintext = gzip ? zlib.gzipSync(text) : text;
   const salt = crypto.randomBytes(SALT_LEN);
   const iv = crypto.randomBytes(IV_LEN);
   const key = deriveKey(password, salt);
 
   const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
-  const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final()]);
   const tag = cipher.getAuthTag();
 
   return {
     version: 1,
+    ...(gzip && { gzip }),
     algorithm: 'AES-256-GCM',
     kdf: 'PBKDF2',
     iterations: ITERATIONS,
@@ -60,7 +64,7 @@ function decrypt(payload, password) {
   decipher.setAuthTag(tag);
 
   const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-  const decoded = decrypted.toString('utf8');
+  const decoded = (payload.gzip ? zlib.gunzipSync(decrypted) : decrypted).toString('utf8');
 
   try {
     return JSON.parse(decoded);

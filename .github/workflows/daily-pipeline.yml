@@ -2,6 +2,11 @@ name: Sync Google Sheets Portfolio
 
 on:
   workflow_dispatch:
+    inputs:
+      accept:
+        description: Save even if the sheet looks broken (a real change of over 20%, or weeks removed on purpose)
+        type: boolean
+        default: false
   repository_dispatch:
     types: [sync-portfolio]
 
@@ -20,7 +25,7 @@ jobs:
       - name: 1. Checkout Repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: 2. Setup Node.js 22
         uses: actions/setup-node@v4
@@ -30,6 +35,7 @@ jobs:
       - name: 3. Sync from Google Sheets & Encrypt
         env:
           PORTFOLIO_PASSWORD: ${{ secrets.PORTFOLIO_PASSWORD }}
+          ACCEPT_CHANGES: ${{ inputs.accept }}
           NODE_OPTIONS: "--dns-result-order=ipv4first"
         run: |
           node sync.js
@@ -41,7 +47,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           
           # Stage encrypted files and public benchmark / sync metadata
-          git add encrypted/*.enc
+          git add encrypted/*.enc encrypted/days/*.enc
           git add data/benchmarks.json 2>/dev/null || true
           git add data/fx.json 2>/dev/null || true
           git add data/sync.json 2>/dev/null || true

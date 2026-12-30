@@ -41,9 +41,8 @@ function App() {
         checked.current = Date.now();
         const password = sessionStorage.getItem(KEY);
         if (!password) return;
-        const open = (d: Data) => { setFailed(false); if (sessionStorage.getItem(KEY)) show(d); };
         busy.current = true;
-        try { open(await update(from, password, open)); }
+        try { const d = await update(from, password); setFailed(false); if (sessionStorage.getItem(KEY)) show(d); }
         catch (e) { console.warn('Could not check for a newer sync:', (e as Error).message); setFailed(true); }
         finally { busy.current = false; }
     };
