@@ -1,4 +1,4 @@
-// Sentences about the data. This week, the last 30 days and the last 6 months always come first; the others score themselves.
+// Sentences about the data. Today, this week, the last 30 days, the last 6 months and the difference from XEQT always come first; the others score themselves.
 import type { CardData } from '../charts.tsx';
 import type { Data } from '../types.ts';
 import { crossings, drawdown, highs, isCash, movers, periods, positions, range, followXeqt, streaks, sum, val, weekly } from './calc.ts';
@@ -10,15 +10,50 @@ export interface Insight {
     chart: CardData;
 }
 
-/** Net worth from the last finished week until now: every sync, or the day's value for a day without any. */
-export function weekLine({ weeks, days, syncs = [] }: Data): number[] {
-    const before = weeks.at(-2)!, live = weeks.at(-1)!, byDay = new Map<string, number[]>();
-    for (const s of syncs) { const d = dayOf(s.t); byDay.set(d, [...byDay.get(d) ?? [], s.cad]); }
-    const line = [before.cad, ...days.filter(d => d.d > before.d).flatMap(d => byDay.get(d.d) ?? [d.cad])];
-    return line.length > 1 && line.at(-1) === live.cad ? line : [...line, live.cad];
+/** A line over days or hours that are still filling up. `x` is where each point is, 0–1; `other` is the same money in XEQT. */
+export interface Filling { values: number[]; other: (number | null)[]; x: number[]; /** Where each day or hour starts. */ marks: { x: number; label: string }[] }
+interface Point { v: number; x: number; q?: number }
+const filling = (line: Point[], marks: Filling['marks']): Filling => {
+    const { v, q } = line[0], known = q !== undefined && line.slice(1).some(p => p.q !== undefined);
+    return { values: line.map(p => p.v), x: line.map(p => p.x), marks, other: line.map(p => (known && p.q !== undefined ? v * p.q / q : null)) };
+};
+/** How much of the day has passed: syncs run from 9 to 5. */
+function part(t: string) {
+    const [h, m] = new Date(t).toLocaleTimeString('en-GB', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit' }).split(':').map(Number);
+    return Math.max(0, Math.min(1, (h + m / 60 - 9) / 8));
+}
+/** Ends a line at the newest value. */
+const until = (line: Point[], live: { cad: number; xeqt: number }, now: number) => {
+    const last = line.at(-1)!;
+    return line.length > 1 && last.v === live.cad ? [...line.slice(0, -1), { ...last, q: last.q ?? live.xeqt }] : [...line, { v: live.cad, x: Math.max(now, last.x), q: live.xeqt }];
+};
+
+/** Net worth since the last finished week: every sync, or the day's value for a day without any. There is a mark for every
+ * weekday, Monday to Friday, also those still to come. */
+export function weekLine({ weeks, days, syncs = [], synced }: Data): Filling {
+    const before = weeks.at(-2)!, today = days.at(-1)!.d, week: string[] = [];
+    for (let t = Date.parse(before.d) + 864e5; week.length < 5 || week.at(-1)! < today; t += 864e5) {
+        const d = new Date(t).toISOString().slice(0, 10), wd = new Date(t).getUTCDay();
+        if (week.length ? wd % 6 : wd === 1) week.push(d);
+        else if (week.length >= 5 && d >= today) break;
+    }
+    const at = (d: string, p: number) => (week.filter(k => k < d).length + (week.includes(d) ? p : 0)) / week.length;
+    const byDay = new Map<string, Point[]>();
+    for (const s of syncs) { const d = dayOf(s.t); byDay.set(d, [...byDay.get(d) ?? [], { v: s.cad, x: at(d, part(s.t)), q: s.xeqt }]); }
+    const now = at(today, synced ? part(synced) : 1);
+    const line = [{ v: before.cad, x: 0, q: before.xeqt }, ...days.filter(d => d.d > before.d).flatMap(d => byDay.get(d.d) ?? [{ v: d.cad, x: d.d === today ? now : at(d.d, 1) }])];
+    return filling(until(line, weeks.at(-1)!, now), week.map((d, i) => ({ x: i / week.length, label: `${+d.slice(8)}` })));
+}
+/** The last day we have, from the end of the one before. */
+export function dayLine({ weeks, days, syncs = [], synced }: Data): Filling {
+    const today = days.at(-1)!.d, prev = days.at(-2)!, close = syncs.findLast(s => dayOf(s.t) < today);
+    // Right after a finished week there is no earlier sync: its own price is the last one.
+    const q = close ? close.xeqt : weeks.at(-2)!.xeqt;
+    const line = [{ v: prev.cad, x: 0, q }, ...syncs.filter(s => dayOf(s.t) === today).map(s => ({ v: s.cad, x: part(s.t), q: s.xeqt }))];
+    return filling(until(line, weeks.at(-1)!, synced ? part(synced) : 1), ['9am', '10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm', '5pm'].map((label, i) => ({ x: i / 8, label })));
 }
 
-export function insights(data: Data): Insight[] {
+export function insights(data: Data, calendar = dayOf(new Date().toISOString())): Insight[] {
     const { weeks, days } = data, cur = 'CAD' as const, out: Insight[] = [];
     const steps = weekly(weeks, cur), last = steps.at(-1)!, n = steps.length;
     const add = (i: Insight) => out.push(i);
@@ -28,10 +63,19 @@ export function insights(data: Data): Insight[] {
     const tail = (k: number) => steps.slice(-k).map(s => s.v);
 
     const before = weeks.at(-2)!, live = weeks.at(-1)!;
+    const yesterday = days.at(-2);
+    if (yesterday) {
+        const v = live.cad - yesterday.cad, d = days.at(-1)!.d;
+        add({
+            id: 'today', title: `${money(v, cur, { sign: true })} ${d === calendar ? 'today' : `on ${day(d)}`}`, href: '#/growth', score: 102,
+            text: `${pct(v / yesterday.cad * 100, 2)} since ${day(yesterday.d)}.`,
+            chart: { type: 'line', ...dayLine(data), ends: [`${start(yesterday.d)} · ${money(yesterday.cad)}`, `Now · ${money(live.cad)}`] },
+        });
+    }
     add({
         id: 'week', title: `${money(last.v, cur, { sign: true })} this week`, href: '#/growth', score: 101,
         text: `${pct(last.p, 2)} since ${day(before.d)}.`,
-        chart: { type: 'line', fill: true, values: weekLine(data), ends: [`${start(before.d)} · ${money(before.cad)}`, `Now · ${money(live.cad)}`] },
+        chart: { type: 'line', ...weekLine(data), ends: [`${start(before.d)} · ${money(before.cad)}`, `Now · ${money(live.cad)}`] },
     });
 
     const today = days.at(-1)!, cutoff = new Date(Date.parse(today.d) - 30 * 86400_000).toISOString().slice(0, 10);
@@ -54,13 +98,6 @@ export function insights(data: Data): Insight[] {
 
     const now = drawdown(weeks, cur).at(-1)!;
     if (now.v >= 0) add({ id: 'high', title: 'A new all-time high', href: '#/growth', score: 95, text: `Your ${highs(weeks, cur).length}th since ${date(weeks[0].d)}.`, chart: { type: 'line', values: weeks.slice(-26).map(w => w.cad), ends: span(weeks.slice(-26)) } });
-
-    const order = steps.map((s, i) => [s.v, i]).sort((a, b) => b[0] - a[0]).slice(0, 10), growth = weeks.at(-1)!.cad - weeks[0].cad;
-    add({
-        id: 'ten', title: `Ten weeks made ${Math.round(sum(order.map(o => o[0])) / growth * 100)}% of your growth`, href: '#/growth', score: 58,
-        text: `${money(sum(order.map(o => o[0])))} of ${money(growth)} since ${date(weeks[0].d)}.`,
-        chart: { type: 'bars', values: steps.map(s => s.v), hot: order.map(o => o[1]), ends: [date(steps[0].d), 'This week'] },
-    });
 
     const share = weeks.map(w => w.stocks / w.cad * 100);
     add({
@@ -92,7 +129,7 @@ export function insights(data: Data): Insight[] {
 
     const w52 = range(weeks, '52w'), x = followXeqt(w52, cur).at(-1)!, diff = val(w52.at(-1)!, cur) - x;
     add({
-        id: 'xeqt', title: `${money(diff, cur, { sign: true })} vs XEQT`, href: '#/growth?r=52w&x=1', score: 56,
+        id: 'xeqt', title: `${money(diff, cur, { sign: true })} vs XEQT`, href: '#/growth?r=52w&x=1', score: 98,
         text: `Over 52 weeks you grew ${pct((val(w52.at(-1)!, cur) / val(w52[0], cur) - 1) * 100)}; XEQT did ${pct((x / val(w52[0], cur) - 1) * 100)}.`,
         chart: { type: 'line', values: followXeqt(w52, cur).map((v, i) => w52[i].cad - v), ends: [`${date(w52[0].d)} · even`, `Now · ${money(diff, cur, { sign: true })}`] },
     });

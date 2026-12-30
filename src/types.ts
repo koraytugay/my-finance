@@ -5,7 +5,7 @@ export interface Week { d: string; stocks: number; fixed: number; metals: number
 /** The last sync of a day. */
 export interface Day { d: string; cad: number; usd: number }
 /** One sync, at the time `t` (ISO, UTC) it was committed. */
-export interface Sync { t: string; cad: number }
+export interface Sync { t: string; cad: number; /** XEQT's price then. */ xeqt?: number }
 export interface Lot { t: string; broker: string; account: string; registered: boolean; n: number; value: number }
 export interface Ticker {
     t: string;

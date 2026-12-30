@@ -55,12 +55,13 @@ export function addDay(data: Data, { d, holdings, fx }: Snapshot) {
     data.lots = lots;
 }
 
+export const xeqtOf = ({ benchmarks: { XEQT: x } }: Benchmarks) => x.currentPrice ?? x.weeklyPrices.at(-1)!;
 /** Whether a sync belongs to the week in progress; `before` is the date of the last finished week. */
 export const inWeek = (t: string, before: string) => dayOf(t) > before;
 /** Adds syncs of the week in progress, and drops those of the weeks before it. */
 export function addSyncs(data: Data, syncs: Sync[]) {
-    const before = data.weeks.at(-2)?.d ?? '', all = new Map([...data.syncs ?? [], ...syncs].map(s => [new Date(s.t).toISOString(), s.cad]));
-    data.syncs = [...all].filter(([t]) => inWeek(t, before)).sort(([a], [b]) => a.localeCompare(b)).map(([t, cad]) => ({ t, cad }));
+    const before = data.weeks.at(-2)?.d ?? '', all = new Map([...data.syncs ?? [], ...syncs].map(s => [new Date(s.t).toISOString(), s]));
+    data.syncs = [...all].filter(([t]) => inWeek(t, before)).sort(([a], [b]) => a.localeCompare(b)).map(([t, s]) => ({ ...s, t }));
 }
 
 /** The sheet's weekly rows. The last one is always the week in progress (see AGENTS.md), so it takes the newest holdings. */
@@ -71,7 +72,7 @@ export function setWeeks(data: Data, { rows, benchmarks, synced }: Latest, { hol
     Object.assign(weeks.at(-1)!, {
         // The sheet dates it by its Friday, which can be in the next month or year: until then, the day of the sync.
         d: weeks.at(-1)!.d < today ? weeks.at(-1)!.d : today, stocks: part('us', 'canada', 'developed', 'emerging'), fixed: part('fixedIncome'), metals: part('preciousMetals'), crypto: part('crypto'),
-        cad, usd: cad / fx, xeqt: xeqt.currentPrice ?? xeqt.weeklyPrices.at(-1)!,
+        cad, usd: cad / fx, xeqt: xeqtOf(benchmarks),
     });
     data.weeks = weeks;
     data.synced = synced;

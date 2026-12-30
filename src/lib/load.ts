@@ -2,7 +2,7 @@
 import type { Data, Sync } from '../types.ts';
 import { decrypt, type Locked } from './crypto.ts';
 import { sum } from './calc.ts';
-import { addDay, addSyncs, dayOf, inWeek, setWeeks, type Benchmarks, type Holding, type Row, type Snapshot } from './source.ts';
+import { addDay, addSyncs, dayOf, inWeek, setWeeks, xeqtOf, type Benchmarks, type Holding, type Row, type Snapshot } from './source.ts';
 
 const REPO = 'koraytugay/my-finance';
 
@@ -20,16 +20,21 @@ export async function unlock(password: string): Promise<Data> {
 }
 
 const CACHE = 'my-finance-syncs';
-/** The value at each commit. The files are kept in the browser, still encrypted, so that a reload doesn't download them again. */
+/** The value and XEQT's price at each commit. The files are kept in the browser as they are, so still encrypted, so that a reload doesn't download them again. */
 async function values(commits: { sha: string; t: string }[], password: string): Promise<Sync[]> {
     const cache = await globalThis.caches?.open(CACHE).catch(() => undefined), out: Sync[] = [], left = [...commits];
+    const load = async <T,>(c: { sha: string; t: string }, path: string): Promise<T> => {
+        const url = `https://raw.githubusercontent.com/${REPO}/${c.sha}/${path}`, kept = await cache?.match(url);
+        if (kept) return kept.json();
+        const json = await get<T>(url);
+        await cache?.put(url, new Response(JSON.stringify(json), { headers: { 'x-synced': c.t } })).catch(() => {});
+        return json;
+    };
     const next = async () => {
         for (let c; (c = left.pop());) {
             try {
-                const url = `https://raw.githubusercontent.com/${REPO}/${c.sha}/encrypted/holdings.enc`, kept = await cache?.match(url);
-                const locked: Locked = kept ? await kept.json() : await get<Locked>(url);
-                if (!kept) await cache?.put(url, new Response(JSON.stringify(locked), { headers: { 'x-synced': c.t } })).catch(() => {});
-                out.push({ t: c.t, cad: sum((await decrypt<Holding[]>(locked, password)).map(h => h.sum)) });
+                const [locked, benchmarks] = await Promise.all([load<Locked>(c, 'encrypted/holdings.enc'), load<Benchmarks>(c, 'data/benchmarks.json')]);
+                out.push({ t: c.t, cad: sum((await decrypt<Holding[]>(locked, password)).map(h => h.sum)), xeqt: xeqtOf(benchmarks) });
             } catch (e) { console.warn(`Could not read the sync of ${c.t}:`, (e as Error).message); }
         }
     };

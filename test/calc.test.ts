@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Change, Data, Week } from '../src/types.ts';
-import { insights, weekLine } from '../src/lib/insights.ts';
+import { dayLine, insights, weekLine } from '../src/lib/insights.ts';
 import { addDay, addSyncs, empty, setWeeks, type Holding, type Row } from '../src/lib/source.ts';
 import { activity, crossings, dividends, drawdown, followXeqt, highs, movers, periods, range, registration, rolling52, streaks, summary, taxRate, weekly, yearTable } from '../src/lib/calc.ts';
 
@@ -124,6 +124,26 @@ test('this week uses every sync once, the day value where there is none, and for
     addSyncs(data, [{ t: '2026-12-29T21:00:00Z', cad: 14 }, { t: '2026-12-25T21:00:00Z', cad: 9 }, { t: '2026-12-29T15:00:00Z', cad: 13 }]);
     addSyncs(data, [{ t: '2026-12-29T10:00:00-05:00', cad: 13 }, { t: '2026-12-30T15:00:00Z', cad: 15 }]);
     assert.deepEqual(data.syncs!.map(s => s.cad), [13, 14, 15]);
-    assert.deepEqual(weekLine(data), [10, 12, 13, 14, 15, 16]);
-    assert.deepEqual(weekLine({ ...data, syncs: undefined }), [10, 12, 14, 16]);
+    const line = weekLine({ ...data, synced: '2026-12-30T18:00:00Z' });
+    assert.deepEqual(line.values, [10, 12, 13, 14, 15, 16]);
+    assert.deepEqual(line.marks, ['28', '29', '30', '31', '1'].map((label, i) => ({ x: i / 5, label })));
+    // Monday's end, Tuesday 10:00 and 16:00, Wednesday 10:00 and 13:00.
+    assert.deepEqual(line.x.map(x => +(x * 5).toFixed(3)), [0, 1, 1.125, 1.875, 2.125, 2.5]);
+    assert.deepEqual(weekLine({ ...data, syncs: undefined }).values, [10, 12, 14, 16]);
+    // On the weekend after it, the week is full and has no extra days.
+    const weekend = weekLine({ ...data, days: [...data.days, { d: '2027-01-02', cad: 16, usd: 1 }], synced: '2027-01-02T18:00:00Z' });
+    assert.deepEqual([weekend.marks.length, weekend.x.at(-1)], [5, 1]);
+});
+test('XEQT starts from the same money as the week and the day', () => {
+    const data = { ...empty(), synced: '2026-12-29T18:00:00Z', weeks: [w('2026-12-25', 100, 10), w('2026-12-29', 130, 12)], days: [['2026-12-25', 100], ['2026-12-28', 120], ['2026-12-29', 130]].map(([d, cad]) => ({ d: d as string, cad: cad as number, usd: 1 })) };
+    addSyncs(data, [{ t: '2026-12-28T21:00:00Z', cad: 120, xeqt: 8 }, { t: '2026-12-29T15:00:00Z', cad: 125, xeqt: 10 }, { t: '2026-12-29T18:00:00Z', cad: 130, xeqt: 12 }]);
+    assert.deepEqual(weekLine(data).other, [100, 80, 100, 120]);
+    assert.deepEqual([dayLine(data).values, dayLine(data).other, dayLine(data).x], [[120, 125, 130], [120, 150, 180], [0, .125, .5]]);
+    // On the first day after a finished week, from that week's price.
+    const monday = { ...data, days: data.days.slice(0, 2), syncs: data.syncs!.slice(0, 1), weeks: [data.weeks[0], w('2026-12-28', 120, 8)] };
+    assert.deepEqual([dayLine(monday).values, dayLine(monday).other], [[100, 120], [100, 80]]);
+    // Older data has no prices: no line, or only the ones there are.
+    assert.deepEqual(dayLine({ ...data, syncs: data.syncs!.map(({ t, cad }) => ({ t, cad })) }).other.filter(v => v !== null), []);
+    assert.deepEqual(insights(data, '2026-12-29')[0].title, '+$10 today');
+    assert.deepEqual(insights(data, '2026-12-30')[0].title, '+$10 on Dec 29');
 });

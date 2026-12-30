@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Data, Settings, Sync } from '../src/types.ts';
 import { decrypt, type Locked } from '../src/lib/crypto.ts';
-import { addDay, addSyncs, dayOf, empty, inWeek, setWeeks, type Holding, type Row, type Snapshot } from '../src/lib/source.ts';
+import { addDay, addSyncs, dayOf, empty, inWeek, setWeeks, xeqtOf, type Holding, type Row, type Snapshot } from '../src/lib/source.ts';
 import { sum } from '../src/lib/calc.ts';
 import { lock } from './lock.ts';
 
@@ -46,7 +46,7 @@ const now: Snapshot = { d: dayOf(synced), holdings: await open<Holding[]>('encry
 setWeeks(data, { rows, benchmarks: json('data/benchmarks.json'), synced }, now);
 const syncs: Sync[] = [];
 for (const [t, hash] of thisWeek) {
-    try { syncs.push({ t, cad: sum((await decrypt<Holding[]>(at(hash, 'encrypted/holdings.enc'), password)).map(h => h.sum)) }); }
+    try { syncs.push({ t, cad: sum((await decrypt<Holding[]>(at(hash, 'encrypted/holdings.enc'), password)).map(h => h.sum)), xeqt: xeqtOf(at(hash, 'data/benchmarks.json')) }); }
     catch { console.warn(`${t}: could not read`); }
 }
 addSyncs(data, syncs);

@@ -177,23 +177,33 @@ export function Spark({ values, w = 120, h = 36 }: { values: number[]; w?: numbe
     return <svg class="spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true"><path d={`M${p.join('L')}`} fill="none" stroke="var(--c1)" stroke-width="1.75" stroke-linejoin="round" /></svg>;
 }
 
-export interface CardData { type: 'line' | 'bars'; values: number[]; hot?: number[]; /** Use the whole height, however small the change. */ fill?: boolean; /** What the left and right ends are. */ ends: [string, string] }
+export interface CardData { type: 'line' | 'bars'; values: number[]; hot?: number[]; /** The days or hours of a line that is still filling up, with where each value is, 0–1. Uses the whole height, however small the change. */ marks?: { x: number; label: string }[]; x?: number[]; /** XEQT, at the same places. */ other?: (number | null)[]; /** What the left and right ends are. */ ends: [string, string] }
 /** The chart that fills the bottom of an insight card, edge to edge. A dashed line marks where a line started. */
-export function CardChart({ type, values, hot = [], fill, ends }: CardData) {
-    const zero = type === 'bars' ? [0] : [], low = Math.min(...values, ...zero), high = Math.max(...values, ...zero);
-    // Unless it fills the height, a line covers at least 1% of its value, so a tiny change looks tiny.
-    const extra = type === 'line' && !(fill && high > low) ? Math.max(0, Math.abs(high) / 100 - (high - low)) / 2 : 0, lo = low - extra, hi = high + extra, span = hi - lo || 1;
-    const y = (v: number) => 4 + (hi - v) / span * 92, n = values.length, bw = 96 / n;
-    const line = values.map((v, i) => `${(i / Math.max(1, n - 1) * 100).toFixed(2)},${y(v).toFixed(2)}`).join('L');
-    return <div class={`cardchart cardchart--${type}`} aria-hidden="true">
-        <svg preserveAspectRatio="none" viewBox="0 0 100 100">{type === 'line' ? <>
-            <path d={`M${line}L100,100L0,100z`} fill="var(--c1-soft)" />
-            <line x1="0" x2="100" y1={y(values[0])} y2={y(values[0])} stroke="var(--ref)" stroke-opacity=".45" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+export function CardChart({ type, values, hot = [], marks, x, other = [], ends }: CardData) {
+    const known = other.filter(v => v !== null), all = [...values, ...known, ...(type === 'bars' ? [0] : [])], low = Math.min(...all), high = Math.max(...all);
+    // Except when it fills up, a line covers at least 1% of its value, so a tiny change looks tiny.
+    const extra = type === 'line' && !(marks && high > low) ? Math.max(0, Math.abs(high) / 100 - (high - low)) / 2 : 0, lo = low - extra, hi = high + extra, span = hi - lo || 1;
+    const y = (v: number) => 4 + (hi - v) / span * 92, n = values.length, bw = 88 / n;
+    // Room on both sides, also for the first and last labels under their lines.
+    const inset = (p: number) => 6 + p * 88, at = (i: number) => inset(x ? x[i] : i / Math.max(1, n - 1));
+    const rule = (kind: string, x1: number, y1: number, x2: number, y2: number) => <line x1={x1} x2={x2} y1={y1} y2={y2} class={kind} vector-effect="non-scaling-stroke" />;
+    const path = (vs: (number | null)[]) => vs.flatMap((v, i) => (v === null ? [] : [`${at(i).toFixed(2)},${y(v).toFixed(2)}`])).join('L'), line = path(values);
+    return <div class={`cardchart cardchart--${type}${marks ? ' cardchart--marks' : ''}`} aria-hidden="true">
+        {known.length > 1 && <span class="cardchart__other"><i />XEQT</span>}
+        <svg preserveAspectRatio="none" viewBox="0 0 100 100">
+            {[4, 27, 50, 73].map(v => rule('gridline', 6, v, 94, v))}
+            {type === 'line' && (marks?.map(m => m.x) ?? [.25, .5, .75, 1]).map(p => rule('gridline', inset(p), 0, inset(p), 100))}
+            {type === 'line' ? <>
+            <line x1="6" x2="94" y1={y(values[0])} y2={y(values[0])} stroke="var(--ref)" stroke-opacity=".45" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+            {known.length > 1 && <path d={`M${path(other)}`} fill="none" stroke="var(--c2)" stroke-width="1.75" stroke-linejoin="round" vector-effect="non-scaling-stroke" />}
             <path d={`M${line}`} fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+            {marks && <path d={`M${at(n - 1).toFixed(2)},${y(values[n - 1]).toFixed(2)}h0`} fill="none" stroke="var(--c1)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" />}
         </> : <>
-            {values.map((v, i) => <rect x={2 + i * bw + bw * .1} width={bw * .8} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={!hot.includes(i) ? 'var(--quiet)' : v < 0 ? 'var(--down)' : 'var(--c1)'} />)}
-            <line x1="0" x2="100" y1={y(0)} y2={y(0)} stroke="var(--line-2)" vector-effect="non-scaling-stroke" />
-        </>}</svg>
+            {values.map((v, i) => <rect x={6 + i * bw + bw * .1} width={bw * .8} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={!hot.includes(i) ? 'var(--quiet)' : v < 0 ? 'var(--down)' : 'var(--c1)'} />)}
+        </>}
+            {rule('cardaxis', 6, 0, 6, 100)}{rule('cardaxis', 6, type === 'bars' ? y(0) : 100, 94, type === 'bars' ? y(0) : 100)}
+        </svg>
+        {marks && <div class="cardchart__marks">{marks.map(m => <span style={{ left: `${inset(m.x)}%` }}>{m.label}</span>)}</div>}
         <div class="cardchart__ends"><span><Signed>{ends[0]}</Signed></span><span><Signed>{ends[1]}</Signed></span></div>
     </div>;
 }
