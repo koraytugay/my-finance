@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { MONTHS } from './lib/format.ts';
+import { Signed } from './signed.tsx';
 
 export function useWidth() {
     const ref = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ function minor(ys: number[]): number[] {
 export interface TipRow { color?: string; label: string; value: string }
 export interface Tip { title: string; rows: TipRow[] }
 
-const PAD = { l: 58, r: 16, t: 14, b: 26 };
+const PAD = { l: 82, r: 16, t: 14, b: 26 };
 
 /** Frame shared by the charts: axes, hover and arrow keys. Values show in a line above the chart, never over it; it shows the latest point when idle. */
 function Plot({ n, height, ys, yFmt, xt, band, tip, label, children, padR = PAD.r }: {
@@ -73,13 +74,13 @@ function Plot({ n, height, ys, yFmt, xt, band, tip, label, children, padR = PAD.
     };
     const t = n ? tip(at ?? n - 1) : null;
     return (<>
-        {t && <div class="readout" role="status"><strong>{t.title}</strong>{t.rows.map(r => <span>{r.color && <i style={{ background: r.color }} />}<span>{r.label}</span> <b>{r.value}</b></span>)}</div>}
+        {t && <div class="readout" role="status"><strong>{t.title}</strong>{t.rows.map(r => <span>{r.color && <i style={{ background: r.color }} />}<span>{r.label}</span> <b><Signed>{r.value}</Signed></b></span>)}</div>}
         <div class="plot" ref={ref} style={{ height }} tabIndex={0} role="group" aria-label={`${label}. Use the arrow keys to read values.`}
             onPointerMove={move} onPointerDown={move} onPointerLeave={() => setOn(null)} onKeyDown={key} onBlur={() => setOn(null)}>
             {w > 0 && n > 0 && <svg width={w} height={height} aria-hidden="true">
                 {height >= 200 && minor(ys).map(v => <line x1={PAD.l} x2={w - padR} y1={y(v)} y2={y(v)} class="minor" />)}
                 {xt(pw).map(k => { const px = x(k.i) - (band ? bw / 2 : 0); return <line x1={px} x2={px} y1={PAD.t} y2={height - PAD.b} class={k.label ? 'gridline' : 'minor'} />; })}
-                {ys.map(v => <g><line x1={PAD.l} x2={w - padR} y1={y(v)} y2={y(v)} class={v === 0 ? 'axis' : 'gridline'} /><text x={PAD.l - 8} y={y(v) + 4} text-anchor="end">{yFmt(v)}</text></g>)}
+                {ys.map(v => <g><line x1={PAD.l} x2={w - padR} y1={y(v)} y2={y(v)} class={v === 0 ? 'axis' : 'gridline'} /><text x={PAD.l - 8} y={y(v) + 4} text-anchor="end" class={lo < 0 && v ? (v < 0 ? 'down' : 'up') : undefined}>{yFmt(v)}</text></g>)}
                 {xt(pw).map(k => <text x={x(k.i)} y={height - 7} text-anchor="middle">{k.label}</text>)}
                 {children({ x, y, w, on: at, bw })}
             </svg>}
@@ -99,7 +100,7 @@ export function LineChart({ dates, series, yFmt, tip, height = 320, label, marks
     if (!all.length) return <p class="empty" style={{ height: `${height + 28}px` }}>Nothing to show for this range.</p>;
     const ys = ticks(Math.min(...all, zero ? 0 : Infinity), Math.max(...all, zero ? 0 : -Infinity), height < 220 ? 3 : 5);
     return (
-        <Plot n={dates.length} height={height} ys={ys} yFmt={yFmt} xt={w => xTicks ?? dateTicks(dates, w)} tip={tip} label={label} padR={series.some(s => s.end) ? 62 : PAD.r}>
+        <Plot n={dates.length} height={height} ys={ys} yFmt={yFmt} xt={w => xTicks ?? dateTicks(dates, w)} tip={tip} label={label} padR={series.some(s => s.end) ? Math.max(62, ...series.map(s => 16 + (s.end?.length ?? 0) * 7)) : PAD.r}>
             {({ x, y, on }) => <>
                 {series.map(s => {
                     const pts = s.values.map((v, i) => (v === null ? null : [x(i), y(v)] as const)).filter(p => p !== null);
@@ -112,7 +113,7 @@ export function LineChart({ dates, series, yFmt, tip, height = 320, label, marks
                         {s.end && <text class="strong" x={last[0] + 8} y={last[1] + 4}>{s.end}</text>}
                     </g>;
                 })}
-                {marks.map(m => { const v = series[0].values[m.i]; return v === null ? null : <g><circle class="ring" cx={x(m.i)} cy={y(v)} r="4" fill={series[0].color} /><text class="strong halo" x={x(m.i) + (x(m.i) > 130 ? -9 : 9)} y={y(v) + 1} text-anchor={x(m.i) > 130 ? 'end' : 'start'}>{m.label}</text></g>; })}
+                {marks.map(m => { const v = series[0].values[m.i]; return v === null ? null : <g><circle class="ring" cx={x(m.i)} cy={y(v)} r="4" fill={series[0].color} /><text class={`strong halo${v < 0 ? ' down' : ''}`} x={x(m.i) + (x(m.i) > 130 ? -9 : 9)} y={y(v) + 1} text-anchor={x(m.i) > 130 ? 'end' : 'start'}>{m.label}</text></g>; })}
                 {on !== null && <>
                     <line x1={x(on)} x2={x(on)} y1={PAD.t} y2={height - PAD.b} class="cursor" />
                     {series.map(s => s.values[on] !== null && <circle class="ring" cx={x(on)} cy={y(s.values[on]!)} r="4.5" fill={s.color} />)}
@@ -190,6 +191,6 @@ export function CardChart({ type, values, hot = [], ends }: CardData) {
             {values.map((v, i) => <rect x={2 + i * bw + bw * .1} width={bw * .8} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={!hot.includes(i) ? 'var(--quiet)' : v < 0 ? 'var(--down)' : 'var(--c1)'} />)}
             <line x1="0" x2="100" y1={y(0)} y2={y(0)} stroke="var(--line-2)" vector-effect="non-scaling-stroke" />
         </>}</svg>
-        <div class="cardchart__ends"><span>{ends[0]}</span><span>{ends[1]}</span></div>
+        <div class="cardchart__ends"><span><Signed>{ends[0]}</Signed></span><span><Signed>{ends[1]}</Signed></span></div>
     </div>;
 }

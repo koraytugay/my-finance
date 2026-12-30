@@ -1,13 +1,14 @@
 import type { Currency, Data } from '../types.ts';
 import { drawdown, followXeqt, highs, periods, range, sum, summary, val, weekly, years, type Step } from '../lib/calc.ts';
-import { date, money, MONTHS, month, pct, short } from '../lib/format.ts';
+import { date, money, MONTHS, month, pct } from '../lib/format.ts';
 import type { Route } from '../lib/router.ts';
 import { BarChart, LineChart } from '../charts.tsx';
 import { Delta, Panel, Stat } from '../ui.tsx';
+import { Signed } from '../signed.tsx';
 import { Controls, useView, type View } from '../view.tsx';
 
 const both = (v: number, p: number, cur: Currency) => `${money(v, cur, { sign: true })} (${pct(p)})`;
-const axis = (view: View, digits = 0) => (n: number) => (view.u === 'pct' ? pct(n, digits) : short(n, view.c));
+const axis = (view: View, digits = 0) => (n: number) => (view.u === 'pct' ? pct(n, digits) : money(n, view.c));
 
 function NetWorth({ data, first }: { data: Data; first: Partial<View> }) {
     const [view, set] = useView('networth', first), { c: cur, x: vs } = view, isPct = view.u === 'pct';
@@ -54,9 +55,9 @@ function Months({ data }: { data: Data }) {
     const ms = new Map(periods(data.weeks, cur, 7).map(s => [s.d, s])), ys = periods(data.weeks, cur, 4).reverse(), top = (l: Step[]) => Math.max(...l.map(s => Math.abs(get(s)))), max = top([...ms.values()]), yearMax = top(ys);
     const cell = (s: Step | undefined, year = false) => {
         if (!s) return <td class="heat heat--none" />;
-        const v = get(s), flat = Math.abs(v) < (isPct ? .05 : .5), a = flat ? 0 : 10 + Math.abs(v) / (year ? yearMax : max) * 50;
+        const v = get(s), flat = Math.abs(v) < (isPct ? .05 : .5), a = flat ? 0 : 6 + Math.abs(v) / (year ? yearMax : max) * 22;
         return <td class="heat" title={`${s.d.length === 7 ? month(s.d) : s.d}: you ${both(s.v, s.p, cur)}, XEQT ${both(s.xv, s.xp, cur)}`}
-            style={{ background: `color-mix(in srgb, var(${v < 0 ? '--down' : '--up'}) ${a}%, var(--surface))` }}>{isPct ? pct(v) : short(v, cur, true, true)}</td>;
+            style={{ background: `color-mix(in srgb, var(${v < 0 ? '--down' : '--up'}) ${a}%, var(--surface))` }}><Signed>{isPct ? pct(v) : money(v, cur, { sign: true })}</Signed></td>;
     };
     return <Panel title="Months" note={gains ? 'What XEQT alone would have gained on the same money' : vs ? 'Your growth minus what XEQT would have gained' : 'Your growth'} side={<Controls view={view} set={set} xeqt gains />}><div class="scroll"><table class="heatmap"><thead><tr><th />{MONTHS.map(m => <th>{m}</th>)}<th>Year</th></tr></thead>
         <tbody>{ys.map(y => <tr><th>{y.d}</th>{MONTHS.map((_, i) => cell(ms.get(`${y.d}-${String(i + 1).padStart(2, '0')}`)))}{cell(y, true)}</tr>)}</tbody></table></div></Panel>;

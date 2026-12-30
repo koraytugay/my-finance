@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { Data } from '../types.ts';
-import { activity, dayIndex, isCash, movers, positions, type Activity } from '../lib/calc.ts';
-import { count, date, day, money, name, short, weekday } from '../lib/format.ts';
+import { activity, dayIndex, isCash, movers, positions, sum, type Activity } from '../lib/calc.ts';
+import { count, date, day, money, name, weekday } from '../lib/format.ts';
 import { insights } from '../lib/insights.ts';
 import { LineChart } from '../charts.tsx';
+import { Signed } from '../signed.tsx';
 import { Bars, Choice, Insights, Panel } from '../ui.tsx';
 
 export const holdingHref = (t: string) => `#/holdings/${encodeURIComponent(t)}`;
@@ -15,7 +16,7 @@ export function ActivityList({ list }: { list: Activity[] }) {
         <span class="activity__what"><span>{a.kind === 'cash' ? `Cash ${a.n > 0 ? 'up' : 'down'}`
             : <>{{ bought: 'Bought', sold: 'Sold', moved: 'Moved' }[a.kind]} {count(a.n)} <a class="link" href={holdingHref(a.t)}>{name(a.t)}</a></>}</span>
             <small class="muted">{a.where}</small></span>
-        <span class="num">{a.kind === 'cash' ? money(a.value, 'CAD', { sign: true }) : money(Math.abs(a.value))}</span>
+        <span class="num"><Signed>{a.kind === 'cash' ? money(a.value, 'CAD', { sign: true }) : money(Math.abs(a.value))}</Signed></span>
     </li>)}</ul>;
 }
 
@@ -29,7 +30,8 @@ export function Today({ data }: { data: Data }) {
         const from = base ? dayIndex(data, base.d) : p === 'day' ? Math.max(0, end - 1) : 0, mv = movers(data, from, end, base?.cad);
         // Also the ETFs that didn't move. One bought during the period is left out: it counts under trades.
         const still = positions(data).filter(h => !isCash(h.t) && data.tickers[h.t].shares[from] && !mv.list.some(m => m.t === h.t)).map(h => ({ t: h.t, v: 0 }));
-        return [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, href: holdingHref(m.t) as string | undefined })), { label: 'Cash & trades', v: mv.other, href: undefined }]
+        const rows = [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, href: holdingHref(m.t) as string | undefined })), { label: 'Cash & trades', v: mv.other, href: undefined }];
+        return [{ label: 'Net change', v: sum(rows.map(r => r.v)), href: undefined, total: true }, ...rows]
             .map(m => ({ ...m, text: money(m.v, 'CAD', { sign: true }) }));
     };
     // The height of the longest list (21px rows, 11px apart), so that nothing moves when the period changes.
@@ -42,7 +44,7 @@ export function Today({ data }: { data: Data }) {
             </section>
             <div><Insights list={all ? found : found.slice(0, 6)} /><button type="button" class="text-btn small" onClick={() => setAll(!all)}>{all ? 'Show fewer insights' : `Show all ${found.length} insights`}</button></div>
             <Panel title="Day by day" note={`Every synced day since ${date(days[0].d)}`} table={{ head: ['Day', 'CAD', 'USD'], rows: days.map(d => [date(d.d), money(d.cad), money(d.usd, 'USD')]).reverse() }}>
-                <LineChart label="Net worth by day" dates={days.map(d => d.d)} height={260} yFmt={v => short(v)} series={[{ name: 'Net worth', color: 'var(--c1)', values: days.map(d => d.cad), end: short(today.cad) }]}
+                <LineChart label="Net worth by day" dates={days.map(d => d.d)} height={260} yFmt={v => money(v)} series={[{ name: 'Net worth', color: 'var(--c1)', values: days.map(d => d.cad), end: money(today.cad) }]}
                     tip={i => ({ title: date(days[i].d), rows: [{ label: 'Net worth', value: money(days[i].cad) }, { label: 'In USD', value: money(days[i].usd, 'USD') }, { label: 'Change', value: i ? money(days[i].cad - days[i - 1].cad, 'CAD', { sign: true }) : '–' }] })} />
             </Panel>
             <div class="columns">

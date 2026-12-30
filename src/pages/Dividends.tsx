@@ -4,6 +4,7 @@ import { dividends } from '../lib/calc.ts';
 import { money, MONTHS, name, pct } from '../lib/format.ts';
 import { CASH_YIELD, TAX } from '../yields.ts';
 import { BarChart } from '../charts.tsx';
+import { Signed } from '../signed.tsx';
 import { Choice, Panel, Stat } from '../ui.tsx';
 import { holdingHref } from './Today.tsx';
 
@@ -34,7 +35,7 @@ export function Dividends({ data }: { data: Data }) {
                         const unknown = !r.promotion && r.yield === null;
                         return <tr><td>{r.promotion ? <span class="promo">{r.t}</span> : <a class="link" href={holdingHref(r.t)}>{name(r.t)}</a>}</td>
                             <td class={net ? 'muted' : 'chosen'}>{unknown ? '?' : money(r.gross)}</td>
-                            <td class="muted">{r.tax >= .5 ? money(-r.tax) : '–'}</td><td class={net ? 'chosen' : 'muted'}>{unknown ? '?' : money(r.gross - r.tax)}</td>
+                            <td class="muted"><Signed>{r.tax >= .5 ? money(-r.tax) : '–'}</Signed></td><td class={net ? 'chosen' : 'muted'}>{unknown ? '?' : money(r.gross - r.tax)}</td>
                             <td>{r.promotion ? '–' : unknown ? '?' : pct(r.yield!, 1, false)}</td><td>{r.promotion ? '–' : money(r.value)}</td></tr>;
                     })}</tbody>
                 </table></div>

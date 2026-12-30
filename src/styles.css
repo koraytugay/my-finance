@@ -55,6 +55,7 @@ nav a[aria-current] { background: var(--ink); color: #fff; }
 
 .plot { position: relative; touch-action: pan-y; } .plot svg { display: block; }
 .plot text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; } .plot text.strong { fill: var(--ink); font-weight: 600; }
+.plot text.up { fill: var(--up-ink); } .plot text.down { fill: var(--down-ink); }
 .plot text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
 .gridline { stroke: #DAD7CD; } .axis { stroke: #BDBAB0; } .cursor { stroke: #8B8D93; } .cursor--dark { stroke: var(--ink); }
 .reference { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; } .ring { stroke: var(--surface); stroke-width: 2; }
@@ -70,7 +71,7 @@ th { font-size: 13px; font-weight: 600; color: var(--muted); } tbody tr { border
 th button { border: 0; background: none; padding: 0; font-weight: 600; }
 .panel > div > table, .panel .scroll > table { margin: 8px 0; }
 .numbers { border-top: 1px solid var(--line); } .numbers summary { padding: 11px 20px; font-size: 13px; color: var(--muted); cursor: pointer; } .numbers .scroll { max-height: 360px; overflow: auto; } .numbers thead { position: sticky; top: 0; background: var(--surface); }
-.heatmap { border-collapse: separate; border-spacing: 3px; table-layout: fixed; min-width: 1000px; } .heatmap th:first-child { width: 48px; } .heatmap th:last-child { width: 84px; } .heatmap th, .heatmap td { padding: 0 4px; text-align: center; font-size: 13px; } .heat { height: 44px; border-radius: 6px; } .heat--none { background: #F7F6F2; } .heatmap td:last-child { font-weight: 700; }
+.heatmap { border-collapse: separate; border-spacing: 3px; table-layout: fixed; min-width: 1120px; } .heatmap th:first-child { width: 48px; } .heatmap th:last-child { width: 96px; } .heatmap th, .heatmap td { padding: 0 2px; text-align: center; font-size: 13px; } .heat { height: 44px; border-radius: 6px; } .heat--none { background: #F7F6F2; } .heatmap td:last-child { font-weight: 700; }
 .rolling { table-layout: fixed; min-width: 900px; } .rolling :is(th, td) { padding: 9px 10px; } .rolling th:first-child { width: 90px; } .rolling th:nth-child(2) { width: 230px; }
 .income .chosen { text-shadow: .4px 0 currentColor; }
 .holdings td { height: 62px; } .holdings .spark { display: inline-block; vertical-align: middle; }
@@ -78,6 +79,12 @@ th button { border: 0; background: none; padding: 0; font-weight: 600; }
 
 .bars { display: grid; grid-auto-rows: minmax(21px, auto); gap: 11px; } .bars__row { display: grid; grid-template-columns: minmax(90px, 150px) 1fr minmax(76px, auto); gap: 12px; align-items: center; }
 .bars__label { font-size: 14px; font-weight: 500; } .bars__track i { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; } .bars__value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; } .bars__value small { font-weight: 400; margin-left: 8px; display: inline-block; min-width: 66px; }
+/* The line sits in the gap, so the row is as high as the others. */
+.bars__row--total { position: relative; } .bars__row--total .bars__label, .bars__row--total .bars__value { font-weight: 700; }
+.bars__row--total::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--line-2); }
+.bars--signed .bars__track { position: relative; align-self: stretch; }
+.bars--signed .bars__track::before { content: ''; position: absolute; left: 50%; top: -5.5px; bottom: -5.5px; width: 1px; margin-left: -.5px; background: var(--line-2); }
+.bars--signed .bars__track i { position: absolute; left: 50%; top: calc(50% - 7px); } .bars--signed .bars__track i.left { left: auto; right: 50%; border-radius: 4px 0 0 4px; }
 .activity { list-style: none; margin: 8px 0 0; padding: 0; } .activity li { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; padding: 9px 20px; align-items: baseline; border-top: 1px solid #EFEDE7; } .activity__what { display: flex; flex-direction: column; }
 .more { width: 100%; border: 0; border-top: 1px solid var(--line); background: none; padding: 12px; font-weight: 600; font-size: 14px; border-radius: 0 0 14px 14px; } .more:hover { background: var(--bg); }
 
