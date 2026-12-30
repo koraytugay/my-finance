@@ -178,7 +178,7 @@ export function Spark({ values, w = 120, h = 36 }: { values: number[]; w?: numbe
 }
 
 export interface CardData { type: 'line' | 'bars'; values: number[]; hot?: number[]; /** The days or hours of a line that is still filling up, with where each value is, 0–1. Uses the whole height, however small the change. */ marks?: { x: number; label: string }[]; x?: number[]; /** XEQT, at the same places. */ other?: (number | null)[]; /** What the left and right ends are. */ ends: [string, string] }
-/** The chart that fills the bottom of an insight card, edge to edge. A dashed line marks where a line started. */
+/** The chart that fills the bottom of an insight card, edge to edge. A black line marks where a line started, or zero for bars. */
 export function CardChart({ type, values, hot = [], marks, x, other = [], ends }: CardData) {
     const known = other.filter(v => v !== null), all = [...values, ...known, ...(type === 'bars' ? [0] : [])], low = Math.min(...all), high = Math.max(...all);
     // Except when it fills up, a line covers at least 1% of its value, so a tiny change looks tiny.
@@ -191,17 +191,17 @@ export function CardChart({ type, values, hot = [], marks, x, other = [], ends }
     return <div class={`cardchart cardchart--${type}${marks ? ' cardchart--marks' : ''}`} aria-hidden="true">
         {known.length > 1 && <span class="cardchart__other"><i />XEQT</span>}
         <svg preserveAspectRatio="none" viewBox="0 0 100 100">
-            {[4, 27, 50, 73].map(v => rule('gridline', 6, v, 94, v))}
+            {[4, 27, 50, 73, 96].map(v => rule('gridline', 6, v, 94, v))}
             {type === 'line' && (marks?.map(m => m.x) ?? [.25, .5, .75, 1]).map(p => rule('gridline', inset(p), 0, inset(p), 100))}
             {type === 'line' ? <>
-            <line x1="6" x2="94" y1={y(values[0])} y2={y(values[0])} stroke="var(--ref)" stroke-opacity=".45" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+            {rule('cardaxis', 6, y(values[0]), 94, y(values[0]))}
             {known.length > 1 && <path d={`M${path(other)}`} fill="none" stroke="var(--c2)" stroke-width="1.75" stroke-linejoin="round" vector-effect="non-scaling-stroke" />}
             <path d={`M${line}`} fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
             {marks && <path d={`M${at(n - 1).toFixed(2)},${y(values[n - 1]).toFixed(2)}h0`} fill="none" stroke="var(--c1)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" />}
         </> : <>
             {values.map((v, i) => <rect x={6 + i * bw + bw * .1} width={bw * .8} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={!hot.includes(i) ? 'var(--quiet)' : v < 0 ? 'var(--down)' : 'var(--c1)'} />)}
         </>}
-            {rule('cardaxis', 6, 0, 6, 100)}{rule('cardaxis', 6, type === 'bars' ? y(0) : 100, 94, type === 'bars' ? y(0) : 100)}
+            {rule('cardaxis', 6, 0, 6, 100)}{type === 'bars' && rule('cardaxis', 6, y(0), 94, y(0))}
         </svg>
         {marks && <div class="cardchart__marks">{marks.map(m => <span style={{ left: `${inset(m.x)}%` }}>{m.label}</span>)}</div>}
         <div class="cardchart__ends"><span><Signed>{ends[0]}</Signed></span><span><Signed>{ends[1]}</Signed></span></div>
