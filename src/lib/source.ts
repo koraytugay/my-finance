@@ -1,5 +1,5 @@
 // Turns the files of my-finance into the site's data. Used by scripts/build-data.ts and, for what is newer, by the browser.
-import type { Data, Lot, Week } from '../types.ts';
+import type { Data, Lot, Sync, Week } from '../types.ts';
 import { sum } from './calc.ts';
 
 export interface Holding {
@@ -14,7 +14,7 @@ export interface Latest { rows: Row[]; benchmarks: Benchmarks; synced: string }
 
 /** The day in Toronto. */
 export const dayOf = (t: string) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
-export const empty = (): Data => ({ synced: '', weeks: [], days: [], lots: [], tickers: {}, changes: [], promotion: null });
+export const empty = (): Data => ({ synced: '', weeks: [], days: [], syncs: [], lots: [], tickers: {}, changes: [], promotion: null });
 
 /** Adds a day, or replaces the last one when it is the same day. */
 export function addDay(data: Data, { d, holdings, fx }: Snapshot) {
@@ -53,6 +53,14 @@ export function addDay(data: Data, { d, holdings, fx }: Snapshot) {
         data.changes = data.changes.filter(c => Math.abs(c.n) >= 0.005);
     }
     data.lots = lots;
+}
+
+/** Whether a sync belongs to the week in progress; `before` is the date of the last finished week. */
+export const inWeek = (t: string, before: string) => dayOf(t) > before;
+/** Adds syncs of the week in progress, and drops those of the weeks before it. */
+export function addSyncs(data: Data, syncs: Sync[]) {
+    const before = data.weeks.at(-2)?.d ?? '', all = new Map([...data.syncs ?? [], ...syncs].map(s => [new Date(s.t).toISOString(), s.cad]));
+    data.syncs = [...all].filter(([t]) => inWeek(t, before)).sort(([a], [b]) => a.localeCompare(b)).map(([t, cad]) => ({ t, cad }));
 }
 
 /** The sheet's weekly rows. The last one is always the week in progress (see AGENTS.md), so it takes the newest holdings. */

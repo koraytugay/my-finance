@@ -4,6 +4,8 @@ export type Currency = 'CAD' | 'USD';
 export interface Week { d: string; stocks: number; fixed: number; metals: number; crypto: number; cad: number; usd: number; xeqt: number }
 /** The last sync of a day. */
 export interface Day { d: string; cad: number; usd: number }
+/** One sync, at the time `t` (ISO, UTC) it was committed. */
+export interface Sync { t: string; cad: number }
 export interface Lot { t: string; broker: string; account: string; registered: boolean; n: number; value: number }
 export interface Ticker {
     t: string;
@@ -24,6 +26,8 @@ export interface Data {
     synced: string;
     weeks: Week[];
     days: Day[];
+    /** Every sync since the last finished week, oldest first. Missing in files made before December 30, 2026. */
+    syncs?: Sync[];
     lots: Lot[];
     tickers: Record<string, Ticker>;
     changes: Change[];

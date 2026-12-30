@@ -14,7 +14,7 @@ Read [AGENTS.md](AGENTS.md) before changing anything, and [HOWTO.md](HOWTO.md) f
    It runs `sync.js`: reads the sheet, encrypts it into `encrypted/holdings.enc` and `encrypted/history.enc`, updates `data/` (public prices and
    exchange rates) and commits.
 3. `.github/workflows/site.yml` publishes the site on every push of mine to `main` and once a day. `scripts/build-data.ts` reads the encrypted files and the last
-   version of each day in the git history, and writes one encrypted `data.enc`. The syncs don't start it.
+   version of each day in the git history (and every sync of the week in progress), and writes one encrypted `data.enc`. The syncs don't start it.
 4. The browser opens `data.enc` with the typed password, then downloads newer syncs straight from GitHub (`src/lib/load.ts`): on opening, on changing page and
    on coming back to the tab, at most every 2 minutes. This needs the repository to be public.
 

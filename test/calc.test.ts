@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Change, Data, Week } from '../src/types.ts';
-import { insights } from '../src/lib/insights.ts';
-import { addDay, empty, setWeeks, type Holding, type Row } from '../src/lib/source.ts';
+import { insights, weekLine } from '../src/lib/insights.ts';
+import { addDay, addSyncs, empty, setWeeks, type Holding, type Row } from '../src/lib/source.ts';
 import { activity, crossings, dividends, drawdown, followXeqt, highs, movers, periods, range, registration, rolling52, streaks, summary, taxRate, weekly, yearTable } from '../src/lib/calc.ts';
 
 // Made-up numbers.
@@ -118,4 +118,12 @@ test('a first week of a new year, a year without weeks, and a single day do not 
     addDay(data, { d: '2027-01-01', holdings: [{ ticker: 'A', brokerage: 'X', account: 'TFSA', count: 1, unitPrice: 12, sum: 12, strategy: 's', allocationPct: { us: 1 }, registered: true, symbol: 'A' }], fx: 1 });
     data.weeks = weeks;
     assert.ok(insights(data).length > 5);
+});
+test('this week uses every sync once, the day value where there is none, and forgets the week before', () => {
+    const data = { ...empty(), weeks: [w('2026-12-25', 10), w('2026-12-30', 16)], days: [['2026-12-25', 10], ['2026-12-28', 12], ['2026-12-29', 14], ['2026-12-30', 16]].map(([d, cad]) => ({ d: d as string, cad: cad as number, usd: 1 })) };
+    addSyncs(data, [{ t: '2026-12-29T21:00:00Z', cad: 14 }, { t: '2026-12-25T21:00:00Z', cad: 9 }, { t: '2026-12-29T15:00:00Z', cad: 13 }]);
+    addSyncs(data, [{ t: '2026-12-29T10:00:00-05:00', cad: 13 }, { t: '2026-12-30T15:00:00Z', cad: 15 }]);
+    assert.deepEqual(data.syncs!.map(s => s.cad), [13, 14, 15]);
+    assert.deepEqual(weekLine(data), [10, 12, 13, 14, 15, 16]);
+    assert.deepEqual(weekLine({ ...data, syncs: undefined }), [10, 12, 14, 16]);
 });

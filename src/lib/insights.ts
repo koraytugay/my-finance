@@ -2,11 +2,20 @@
 import type { CardData } from '../charts.tsx';
 import type { Data } from '../types.ts';
 import { crossings, drawdown, highs, isCash, movers, periods, positions, range, followXeqt, streaks, sum, val, weekly } from './calc.ts';
+import { dayOf } from './source.ts';
 import { count, date, day, money, month, name, pct, plural } from './format.ts';
 
 export interface Insight {
     id: string; title: string; text: string; href: string; score: number;
     chart: CardData;
+}
+
+/** Net worth from the last finished week until now: every sync, or the day's value for a day without any. */
+export function weekLine({ weeks, days, syncs = [] }: Data): number[] {
+    const before = weeks.at(-2)!, live = weeks.at(-1)!, byDay = new Map<string, number[]>();
+    for (const s of syncs) { const d = dayOf(s.t); byDay.set(d, [...byDay.get(d) ?? [], s.cad]); }
+    const line = [before.cad, ...days.filter(d => d.d > before.d).flatMap(d => byDay.get(d.d) ?? [d.cad])];
+    return line.length > 1 && line.at(-1) === live.cad ? line : [...line, live.cad];
 }
 
 export function insights(data: Data): Insight[] {
@@ -22,7 +31,7 @@ export function insights(data: Data): Insight[] {
     add({
         id: 'week', title: `${money(last.v, cur, { sign: true })} this week`, href: '#/growth', score: 101,
         text: `${pct(last.p, 2)} since ${day(before.d)}.`,
-        chart: { type: 'line', values: [before.cad, ...days.filter(d => d.d > before.d).map(d => d.cad)], ends: [`${start(before.d)} · ${money(before.cad)}`, `Now · ${money(live.cad)}`] },
+        chart: { type: 'line', fill: true, values: weekLine(data), ends: [`${start(before.d)} · ${money(before.cad)}`, `Now · ${money(live.cad)}`] },
     });
 
     const today = days.at(-1)!, cutoff = new Date(Date.parse(today.d) - 30 * 86400_000).toISOString().slice(0, 10);

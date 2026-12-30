@@ -177,12 +177,12 @@ export function Spark({ values, w = 120, h = 36 }: { values: number[]; w?: numbe
     return <svg class="spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true"><path d={`M${p.join('L')}`} fill="none" stroke="var(--c1)" stroke-width="1.75" stroke-linejoin="round" /></svg>;
 }
 
-export interface CardData { type: 'line' | 'bars'; values: number[]; hot?: number[]; /** What the left and right ends are. */ ends: [string, string] }
+export interface CardData { type: 'line' | 'bars'; values: number[]; hot?: number[]; /** Use the whole height, however small the change. */ fill?: boolean; /** What the left and right ends are. */ ends: [string, string] }
 /** The chart that fills the bottom of an insight card, edge to edge. A dashed line marks where a line started. */
-export function CardChart({ type, values, hot = [], ends }: CardData) {
+export function CardChart({ type, values, hot = [], fill, ends }: CardData) {
     const zero = type === 'bars' ? [0] : [], low = Math.min(...values, ...zero), high = Math.max(...values, ...zero);
-    // A line covers at least 1% of its value, so a tiny change looks tiny.
-    const extra = type === 'line' ? Math.max(0, Math.abs(high) / 100 - (high - low)) / 2 : 0, lo = low - extra, hi = high + extra, span = hi - lo || 1;
+    // Unless it fills the height, a line covers at least 1% of its value, so a tiny change looks tiny.
+    const extra = type === 'line' && !(fill && high > low) ? Math.max(0, Math.abs(high) / 100 - (high - low)) / 2 : 0, lo = low - extra, hi = high + extra, span = hi - lo || 1;
     const y = (v: number) => 4 + (hi - v) / span * 92, n = values.length, bw = 96 / n;
     const line = values.map((v, i) => `${(i / Math.max(1, n - 1) * 100).toFixed(2)},${y(v).toFixed(2)}`).join('L');
     return <div class={`cardchart cardchart--${type}`} aria-hidden="true">

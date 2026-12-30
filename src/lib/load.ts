@@ -1,7 +1,8 @@
 // Opens data.enc, then adds what my-finance has synced since, straight from GitHub. The password never leaves the browser.
-import type { Data } from '../types.ts';
+import type { Data, Sync } from '../types.ts';
 import { decrypt, type Locked } from './crypto.ts';
-import { addDay, dayOf, setWeeks, type Benchmarks, type Holding, type Row, type Snapshot } from './source.ts';
+import { sum } from './calc.ts';
+import { addDay, addSyncs, dayOf, inWeek, setWeeks, type Benchmarks, type Holding, type Row, type Snapshot } from './source.ts';
 
 const REPO = 'koraytugay/my-finance';
 
@@ -18,8 +19,35 @@ export async function unlock(password: string): Promise<Data> {
     return decrypt<Data>(await r.json(), password);
 }
 
-/** The data with every sync since `data.synced`, or `data` itself when there is none. */
-export async function update(data: Data, password: string): Promise<Data> {
+const CACHE = 'my-finance-syncs';
+/** The value at each commit. The files are kept in the browser, still encrypted, so that a reload doesn't download them again. */
+async function values(commits: { sha: string; t: string }[], password: string): Promise<Sync[]> {
+    const cache = await globalThis.caches?.open(CACHE).catch(() => undefined), out: Sync[] = [], left = [...commits];
+    const next = async () => {
+        for (let c; (c = left.pop());) {
+            try {
+                const url = `https://raw.githubusercontent.com/${REPO}/${c.sha}/encrypted/holdings.enc`, kept = await cache?.match(url);
+                const locked: Locked = kept ? await kept.json() : await get<Locked>(url);
+                if (!kept) await cache?.put(url, new Response(JSON.stringify(locked), { headers: { 'x-synced': c.t } })).catch(() => {});
+                out.push({ t: c.t, cad: sum((await decrypt<Holding[]>(locked, password)).map(h => h.sum)) });
+            } catch (e) { console.warn(`Could not read the sync of ${c.t}:`, (e as Error).message); }
+        }
+    };
+    await Promise.all(Array.from({ length: 6 }, next));
+    return out;
+}
+/** Forgets the files of the weeks before. */
+async function tidy(before: string) {
+    const cache = await caches.open(CACHE);
+    for (const r of await cache.keys()) {
+        const date = (await cache.match(r))?.headers.get('x-synced');
+        if (date && !inWeek(date, before)) await cache.delete(r);
+    }
+}
+
+/** The data with every sync since `data.synced`, or `data` itself when there is none.
+ * `early` gets it first without the syncs between the last ones of each day, which take longer. */
+export async function update(data: Data, password: string, early: (d: Data) => void): Promise<Data> {
     // Newest first. About 32 syncs a day, so ten pages is a month; the site is rebuilt every day.
     const commits: { sha: string; commit: { committer: { date: string } } }[] = [];
     for (let page = 1; page <= 10; page++) {
@@ -44,5 +72,10 @@ export async function update(data: Data, password: string): Promise<Data> {
     const next = structuredClone(data);
     for (const s of days) addDay(next, s);
     setWeeks(next, { rows, benchmarks, synced: meta.lastSynced }, days.at(-1)!);
-    return next;
+    addSyncs(next, []);
+    early(next);
+    const before = next.weeks.at(-2)?.d ?? '', full = structuredClone(next);
+    addSyncs(full, await values(commits.map(c => ({ sha: c.sha, t: c.commit.committer.date })).filter(c => inWeek(c.t, before)), password));
+    tidy(before).catch(() => {});
+    return full;
 }

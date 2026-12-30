@@ -35,14 +35,17 @@ function Unlock({ onData }: { onData: (d: Data) => void }) {
 function App() {
     const route = useRoute(), [data, setData] = useState<Data | null>(null), [section = 'today', id] = route.path;
     // Like the old site, look for a newer sync whenever a page is opened, and on coming back to this tab.
-    const [failed, setFailed] = useState(false), checked = useRef(0), current = useRef<Data | null>(null);
+    const [failed, setFailed] = useState(false), checked = useRef(0), busy = useRef(false), current = useRef<Data | null>(null);
     const check = async (from: Data) => {
-        if (Date.now() - checked.current < 2 * 60_000) return;
+        if (busy.current || Date.now() - checked.current < 2 * 60_000) return;
         checked.current = Date.now();
         const password = sessionStorage.getItem(KEY);
         if (!password) return;
-        try { const next = await update(from, password); setFailed(false); if (sessionStorage.getItem(KEY)) show(next); }
+        const open = (d: Data) => { setFailed(false); if (sessionStorage.getItem(KEY)) show(d); };
+        busy.current = true;
+        try { open(await update(from, password, open)); }
         catch (e) { console.warn('Could not check for a newer sync:', (e as Error).message); setFailed(true); }
+        finally { busy.current = false; }
     };
     const show = (d: Data | null) => { current.current = d; setData(d); };
     // Show the newest straight away, but don't wait long for GitHub.
