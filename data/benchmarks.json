@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T19:00:43.958Z",
+  "updatedAt": "2026-12-30T19:15:32.606Z",
   "window": {
     "startDate": "2024-08-23",
     "endDate": "2026-12-30",
@@ -8,9 +8,9 @@
   },
   "fx": {
     "symbol": "USDCAD=X",
-    "usdCadRate": 1.4433,
-    "cadUsdRate": 0.6929,
-    "updatedAt": "2026-12-30T19:00:43.958Z"
+    "usdCadRate": 1.4427,
+    "cadUsdRate": 0.6931,
+    "updatedAt": "2026-12-30T19:15:32.606Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -21,7 +21,7 @@
       "color": "#16a34a",
       "startPrice": 31.84,
       "currentPrice": 44.35,
-      "returnPct": 39.29,
+      "returnPct": 39.27,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
       "endDate": "2026-12-30",
@@ -159,8 +159,8 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 187.2,
-      "returnPct": 38.51,
+      "currentPrice": 187.05,
+      "returnPct": 38.4,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
       "endDate": "2026-12-30",
@@ -288,7 +288,7 @@
         180.42,
         187.25,
         189.4,
-        187.2
+        187.05
       ]
     },
     "XBAL": {
@@ -298,8 +298,8 @@
       "category": "60% Stocks / 40% Bonds benchmark",
       "color": "#8250df",
       "startPrice": 29.28,
-      "currentPrice": 35.26,
-      "returnPct": 20.42,
+      "currentPrice": 35.25,
+      "returnPct": 20.39,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-30",
@@ -427,7 +427,7 @@
         35,
         35.32,
         35.62,
-        35.26
+        35.25
       ]
     },
     "XCB": {
@@ -437,8 +437,8 @@
       "category": "Canadian corporate bond index",
       "color": "#64748b",
       "startPrice": 20.03,
-      "currentPrice": 19.69,
-      "returnPct": -1.67,
+      "currentPrice": 19.71,
+      "returnPct": -1.6,
       "maxDrawdownPct": -4.91,
       "startDate": "2024-08-23",
       "endDate": "2026-12-30",
@@ -566,7 +566,7 @@
         19.85,
         19.75,
         19.8,
-        19.69
+        19.71
       ]
     }
   }
