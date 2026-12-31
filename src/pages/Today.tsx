@@ -30,7 +30,8 @@ export function Today({ data }: { data: Data }) {
         const from = base ? dayIndex(data, base.d) : p === 'day' ? Math.max(0, end - 1) : 0, mv = movers(data, from, end, base?.cad);
         // Also the ETFs that didn't move. One bought during the period is left out: it counts under trades.
         const still = positions(data).filter(h => !isCash(h.t) && data.tickers[h.t].shares[from] && !mv.list.some(m => m.t === h.t)).map(h => ({ t: h.t, v: 0 }));
-        const rows = [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, href: holdingHref(m.t) as string | undefined })), { label: 'Cash & trades', v: mv.other, href: undefined }];
+        const rows = [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, href: holdingHref(m.t) as string | undefined })), { label: 'Cash & trades', v: mv.other, href: undefined }]
+            .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
         return [{ label: 'Net change', v: sum(rows.map(r => r.v)), href: undefined, total: true }, ...rows]
             .map(m => ({ ...m, text: money(m.v, 'CAD', { sign: true }) }));
     };
