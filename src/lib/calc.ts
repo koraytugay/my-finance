@@ -108,6 +108,8 @@ export function priceMove(data: Data, t: string, from: number, to: number): numb
     const a = data.tickers[t]?.price[from], b = data.tickers[t]?.price[to];
     return a && b ? (b / a - 1) * 100 : null;
 }
+/** Fixed income on a day, cash included. */
+export const fixedOn = (data: Data, i: number) => sum(Object.values(data.tickers).map(t => (t.price[i] ?? 0) * (t.shares[i] ?? 0) * (t.mix.fixedIncome ?? 0)));
 /** Sorted by one number, those without it last either way. */
 export function sortBy<T>(list: T[], get: (x: T) => number | null, asc: boolean): T[] {
     return [...list].sort((x, y) => {

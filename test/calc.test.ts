@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Change, Data, Week } from '../src/types.ts';
 import { dayLine, insights, weekLine } from '../src/lib/insights.ts';
 import { addDay, addSyncs, empty, setWeeks, type Holding, type Row } from '../src/lib/source.ts';
-import { activity, crossings, dividends, drawdown, followXeqt, highs, movers, periods, priceMove, range, registration, rolling52, sortBy, streaks, summary, taxRate, weekly, yearTable } from '../src/lib/calc.ts';
+import { activity, crossings, dividends, drawdown, fixedOn, followXeqt, highs, movers, periods, priceMove, range, registration, rolling52, sortBy, streaks, summary, taxRate, weekly, yearTable } from '../src/lib/calc.ts';
 
 // Made-up numbers.
 const w = (d: string, cad: number, xeqt = 10, usd = cad / 2): Week => ({ d, cad, usd, xeqt, stocks: cad, fixed: 0, metals: 0, crypto: 0 });
@@ -45,6 +45,10 @@ test('a price move needs a price on both days', () => {
     assert.equal(Math.round(priceMove(data, 'A', 0, 1)!), 20);
     assert.equal(priceMove(data, 'A', 0, 2), null);
     assert.equal(priceMove(data, 'B', 0, 1), null);
+});
+test('fixed income on a day is cash and the bond part of each ETF', () => {
+    const data = { tickers: { Cash: { price: [1, 1], shares: [100, 150], mix: { fixedIncome: 1 } }, A: { price: [10, null], shares: [10, null], mix: { us: .8, fixedIncome: .2 } }, B: { price: [5, 5], shares: [9, 9], mix: { us: 1 } } } } as unknown as Data;
+    assert.deepEqual([fixedOn(data, 0), fixedOn(data, 1)], [120, 150]);
 });
 test('sorting keeps rows without a number last, both ways', () => {
     const list = [null, -5, 3, 0], id = (x: number | null) => x;
