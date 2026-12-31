@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-31T14:15:27.679Z",
+  "updatedAt": "2026-12-31T14:30:36.281Z",
   "window": {
     "startDate": "2024-08-23",
-    "endDate": "2026-12-30",
+    "endDate": "2026-12-31",
     "weeks": 123,
     "label": "Aug 2024 – Dec 2026 (123-Week Window)"
   },
@@ -10,7 +10,7 @@
     "symbol": "USDCAD=X",
     "usdCadRate": 1.4429,
     "cadUsdRate": 0.693,
-    "updatedAt": "2026-12-31T14:15:27.679Z"
+    "updatedAt": "2026-12-31T14:30:36.281Z"
   },
   "benchmarks": {
     "XEQT": {
@@ -20,11 +20,11 @@
       "category": "100% All-Equity passive blend",
       "color": "#16a34a",
       "startPrice": 31.84,
-      "currentPrice": 44.36,
-      "returnPct": 39.32,
+      "currentPrice": 44.4,
+      "returnPct": 39.45,
       "maxDrawdownPct": -15.3,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-30",
+      "endDate": "2026-12-31",
       "weeklyPrices": [
         31.84,
         31.83,
@@ -149,7 +149,7 @@
         43.37,
         44.14,
         44.81,
-        44.36
+        44.4
       ]
     },
     "VFV": {
@@ -159,11 +159,11 @@
       "category": "100% US Mega-cap equity (CAD)",
       "color": "#d97706",
       "startPrice": 135.15,
-      "currentPrice": 187.68,
-      "returnPct": 38.87,
+      "currentPrice": 187.13,
+      "returnPct": 38.46,
       "maxDrawdownPct": -19.27,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-30",
+      "endDate": "2026-12-31",
       "weeklyPrices": [
         135.15,
         135.19,
@@ -288,7 +288,7 @@
         180.42,
         187.25,
         189.4,
-        187.68
+        187.13
       ]
     },
     "XBAL": {
@@ -298,11 +298,11 @@
       "category": "60% Stocks / 40% Bonds benchmark",
       "color": "#8250df",
       "startPrice": 29.28,
-      "currentPrice": 35.26,
-      "returnPct": 20.42,
+      "currentPrice": 35.22,
+      "returnPct": 20.29,
       "maxDrawdownPct": -9.91,
       "startDate": "2024-08-23",
-      "endDate": "2026-12-30",
+      "endDate": "2026-12-31",
       "weeklyPrices": [
         29.28,
         29.21,
@@ -427,7 +427,7 @@
         35,
         35.32,
         35.62,
-        35.26
+        35.22
       ]
     },
     "XCB": {
