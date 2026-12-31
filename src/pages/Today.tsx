@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Data } from '../types.ts';
-import { activity, dayIndex, isCash, movers, positions, sum, type Activity } from '../lib/calc.ts';
-import { count, date, day, money, name, weekday } from '../lib/format.ts';
+import { activity, dayIndex, isCash, movers, positions, priceMove, sortBy, sum, type Activity } from '../lib/calc.ts';
+import { count, date, day, money, name, pct, weekday } from '../lib/format.ts';
 import { insights } from '../lib/insights.ts';
 import { LineChart } from '../charts.tsx';
 import { Signed } from '../signed.tsx';
@@ -22,6 +22,8 @@ export function ActivityList({ list }: { list: Activity[] }) {
 
 export function Today({ data }: { data: Data }) {
     const [span, setSpan] = useState<'day' | 'week' | 'month' | 'all'>('day');
+    // Until a column is clicked, the largest moves come first, up or down.
+    const [sort, setSort] = useState<{ k: 'v' | 'p'; asc: boolean } | null>(null);
     const [more, setMore] = useState(false), [all, setAll] = useState(false), found = insights(data);
     const { weeks, days } = data, now = weeks.at(-1)!, prev = weeks.at(-2)!, today = days.at(-1)!;
     const end = days.length - 1, moves = (p: typeof span) => {
@@ -30,12 +32,13 @@ export function Today({ data }: { data: Data }) {
         const from = base ? dayIndex(data, base.d) : p === 'day' ? Math.max(0, end - 1) : 0, mv = movers(data, from, end, base?.cad);
         // Also the ETFs that didn't move. One bought during the period is left out: it counts under trades.
         const still = positions(data).filter(h => !isCash(h.t) && data.tickers[h.t].shares[from] && !mv.list.some(m => m.t === h.t)).map(h => ({ t: h.t, v: 0 }));
-        const rows = [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, href: holdingHref(m.t) as string | undefined })), { label: 'Cash', v: mv.other, href: undefined }]
-            .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
-        return [{ label: 'Net change', v: sum(rows.map(r => r.v)), href: undefined, total: true }, ...rows]
-            .map(m => ({ ...m, text: money(m.v, 'CAD', { sign: true }) }));
+        const rows = [...[...mv.list, ...still].map(m => ({ label: name(m.t), v: m.v, p: priceMove(data, m.t, from, end), href: holdingHref(m.t) as string | undefined })), { label: 'Cash', v: mv.other, p: null, href: undefined }];
+        const sorted = sort ? sortBy(rows, r => r[sort.k], sort.asc) : sortBy(rows, r => Math.abs(r.v), false), start = days[end].cad - mv.total;
+        return [{ label: 'Net change', v: sum(rows.map(r => r.v)), p: start ? mv.total / start * 100 : null, href: undefined, total: true }, ...sorted]
+            .map(m => ({ ...m, text: money(m.v, 'CAD', { sign: true }), pct: m.p === null ? '–' : pct(m.p, 2) }));
     };
-    // The height of the longest list (21px rows, 11px apart), so that nothing moves when the period changes.
+    const header = (k: 'v' | 'p', label: string) => <button type="button" onClick={() => setSort({ k, asc: sort?.k === k && !sort.asc })}>{label}{sort?.k === k ? (sort.asc ? ' ↑' : ' ↓') : ''}</button>;
+    // The height of the longest list and its header (21px rows, 11px apart), so that nothing moves when the period changes.
     const longest = Math.max(...(['day', 'week', 'month', 'all'] as const).map(p => moves(p).length));
     const acts = activity(data.changes);
     return (
@@ -51,7 +54,7 @@ export function Today({ data }: { data: Data }) {
             <div class="columns">
                 <Panel title="What moved it"
                     side={<Choice label="Period" value={span} onChange={setSpan} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', `Since ${day(days[0].d)}`]]} />}>
-                    <div style={{ minHeight: `${longest * 32 - 11}px` }}><Bars signed rows={moves(span)} /></div>
+                    <div style={{ minHeight: `${(longest + 1) * 32 - 11}px` }}><Bars signed head={[header('v', 'Value'), header('p', 'Percentage')]} rows={moves(span)} /></div>
                 </Panel>
                 <Panel title="Recent changes" flush note="Shares and cash, from your sheet">
                     <ActivityList list={more ? acts : acts.slice(0, 13)} />

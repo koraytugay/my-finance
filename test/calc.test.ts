@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Change, Data, Week } from '../src/types.ts';
 import { dayLine, insights, weekLine } from '../src/lib/insights.ts';
 import { addDay, addSyncs, empty, setWeeks, type Holding, type Row } from '../src/lib/source.ts';
-import { activity, crossings, dividends, drawdown, followXeqt, highs, movers, periods, range, registration, rolling52, streaks, summary, taxRate, weekly, yearTable } from '../src/lib/calc.ts';
+import { activity, crossings, dividends, drawdown, followXeqt, highs, movers, periods, priceMove, range, registration, rolling52, sortBy, streaks, summary, taxRate, weekly, yearTable } from '../src/lib/calc.ts';
 
 // Made-up numbers.
 const w = (d: string, cad: number, xeqt = 10, usd = cad / 2): Week => ({ d, cad, usd, xeqt, stocks: cad, fixed: 0, metals: 0, crypto: 0 });
@@ -39,6 +39,17 @@ test('movers and the rest add up to the change', () => {
     assert.deepEqual([m.list[0].v, m.other, m.total], [20, 55, 75]);
     const later = movers(data, 0, 1, 90);
     assert.deepEqual([later.other, later.total], [65, 85]);
+});
+test('a price move needs a price on both days', () => {
+    const data = { tickers: { A: { t: 'A', price: [10, 12, null] } } } as unknown as Data;
+    assert.equal(Math.round(priceMove(data, 'A', 0, 1)!), 20);
+    assert.equal(priceMove(data, 'A', 0, 2), null);
+    assert.equal(priceMove(data, 'B', 0, 1), null);
+});
+test('sorting keeps rows without a number last, both ways', () => {
+    const list = [null, -5, 3, 0], id = (x: number | null) => x;
+    assert.deepEqual(sortBy(list, id, false), [3, 0, -5, null]);
+    assert.deepEqual(sortBy(list, id, true), [-5, 0, 3, null]);
 });
 test('the year table chains, and falls are measured from the all-time high', () => {
     const [a, b] = yearTable(weeks, 'CAD');

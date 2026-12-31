@@ -26,12 +26,17 @@ export const Stat = ({ label, value, sub, v }: { label: string; value: string; s
 export const Insights = ({ list }: { list: Insight[] }) => (
     <div class="insights">{list.map(i => <a class="panel insight" href={i.href}><strong><Signed>{i.title}</Signed></strong><p><Signed>{i.text}</Signed></p><CardChart {...i.chart} /></a>)}</div>
 );
-/** Ranked bars with the value at the end. Signed ones start from a line in the middle: losses to the left, gains to the right. */
-export function Bars({ rows, signed, max: top, color = 'var(--plain)' }: { signed?: boolean; color?: string; max?: number; rows: { label: string; v: number; text: string; sub?: string; href?: string; total?: boolean }[] }) {
+/** Ranked bars with the value at the end. Signed ones start from a line in the middle: losses to the left, gains to the right.
+ * With `head`, the headers of the value and percentage columns, each row also shows its `pct`. */
+export function Bars({ rows, signed, head, max: top, color = 'var(--plain)' }: { signed?: boolean; head?: [ComponentChildren, ComponentChildren]; color?: string; max?: number; rows: { label: string; v: number; text: string; pct?: string; sub?: string; href?: string; total?: boolean }[] }) {
     const max = top ?? Math.max(...rows.map(r => Math.abs(r.v)), 1e-9);
-    return <div class={`bars${signed ? ' bars--signed' : ''}`}>{rows.map(r => <div class={`bars__row${r.total ? ' bars__row--total' : ''}`}>
+    return <div class={`bars${signed ? ' bars--signed' : ''}${head ? ' bars--pct' : ''}`}>
+        {head && <div class="bars__row bars__head"><span /><span />{head.map(h => <span class="bars__value">{h}</span>)}</div>}
+        {rows.map(r => <div class={`bars__row${r.total ? ' bars__row--total' : ''}`}>
         <span class="bars__label">{r.href ? <a href={r.href}>{r.label}</a> : r.label}</span>
         <span class="bars__track">{Math.abs(r.v) >= .5 && <i class={signed && r.v < 0 ? 'left' : undefined} style={{ width: `${Math.abs(r.v) / max * (signed ? 50 : 100)}%`, background: signed ? (r.v < 0 ? 'var(--down)' : 'var(--up)') : color }} />}</span>
         <span class="bars__value"><Signed>{r.text}</Signed>{r.sub && <small class="muted">{r.sub}</small>}</span>
-    </div>)}</div>;
+        {head && <span class="bars__value"><Signed>{r.pct}</Signed></span>}
+    </div>)}
+    </div>;
 }

@@ -103,6 +103,18 @@ export function movers(data: Data, from: number, to: number, start = data.days[f
     const total = data.days[to].cad - start;
     return { list, total, other: total - sum(list.map(m => m.v)) };
 }
+/** An ETF's price change in % between two days; null without a price on both. */
+export function priceMove(data: Data, t: string, from: number, to: number): number | null {
+    const a = data.tickers[t]?.price[from], b = data.tickers[t]?.price[to];
+    return a && b ? (b / a - 1) * 100 : null;
+}
+/** Sorted by one number, those without it last either way. */
+export function sortBy<T>(list: T[], get: (x: T) => number | null, asc: boolean): T[] {
+    return [...list].sort((x, y) => {
+        const a = get(x), b = get(y);
+        return a === null || b === null ? +(a === null) - +(b === null) : asc ? a - b : b - a;
+    });
+}
 /** Last day on or before a date; the first day if there is none. */
 export const dayIndex = (data: Data, d: string) => Math.max(0, data.days.findLastIndex(x => x.d <= d));
 
